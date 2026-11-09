@@ -377,7 +377,23 @@
     "clearFailed": "O'chirib bo'lmadi",
     "deleteCustomer": "Mijozni o'chirish",
     "deleted": "{{name}} o'chirildi",
-    "ownerPinToDelete": "O'chirish uchun egasi PIN-kodi kerak"
+    "ownerPinToDelete": "O'chirish uchun egasi PIN-kodi kerak",
+    "channelSms": "SMS",
+    "channelTelegramBot": "Telegram bot",
+    "channelOther": "WhatsApp / boshqa",
+    "channel": "Qayerga yuborish",
+    "template": "Xabar turi",
+    "messageText": "Xabar matni (o'zgartirish mumkin)",
+    "noPhone": "Mijozning telefon raqami yo'q — avval mijozga raqam kiriting.",
+    "smsHint": "Telefoningizning SMS ilovasi ochiladi — o'sha yerda «Yuborish»ni bosing. Xabar o'z SIM-kartangizdan ketadi.",
+    "otherHint": "Ulashish oynasi ochiladi — WhatsApp, Telegram yoki boshqa ilovani tanlang.",
+    "smsOpenFailed": "SMS ilovasini ochib bo'lmadi",
+    "openSms": "SMS ochish",
+    "shareTo": "Ulashish",
+    "sendReminder": "Eslatma yuborish",
+    "messageFor": "{{name}}ga xabar",
+    "debtorsOnly": "Faqat qarzdorlar",
+    "allCustomers": "Hammasi"
   },
   "more": {
     "expensesSubtitle": "Ijara, komunal, maosh, ta'minot…",
@@ -544,7 +560,8 @@
     "createdButNotFound": "Mahsulot yaratildi, lekin topilmadi — ro'yxatni tekshiring",
     "each": "{{price}} / dona",
     "decreaseQty": "{{name}} miqdorini kamaytirish",
-    "increaseQty": "{{name}} miqdorini oshirish"
+    "increaseQty": "{{name}} miqdorini oshirish",
+    "scalePluNotFound": "Tarozi etiketkasi: {{plu}} kodli mahsulot topilmadi. Mahsulotning Kod/PLU maydoniga shu raqamni yozing."
   },
   "payment": {
     "total": "Jami",

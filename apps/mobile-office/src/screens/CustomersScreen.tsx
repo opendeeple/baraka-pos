@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { FlatList, Pressable, StyleSheet, View } from 'react-native'
 import { useFocusEffect } from '@react-navigation/native'
 import { fmtUZS } from '@baraka/app-core'
@@ -27,6 +27,7 @@ import { spacing, type as typeScale } from '@baraka/ui-tokens'
 import { getServices } from '../platform/services'
 import { useAuthStore } from '../platform/authStore'
 import { buildDebtMessage, buildHistoryMessage, sendTelegramMessage, telegramConfigured } from '../lib/telegram'
+import { normalizePhone, openSmsComposer, shareText } from '../lib/messaging'
 
 const EMPTY_FORM = { name: '', phone: '', email: '', address: '' }
 const METHOD_I18N: Record<'Cash' | 'Card' | 'Click', string> = {
@@ -47,9 +48,15 @@ export function CustomersScreen() {
   const [messageTarget, setMessageTarget] = useState<ContactListItem | null>(null)
   const [debtTarget, setDebtTarget] = useState<ContactListItem | null>(null)
 
+  const [debtorsOnly, setDebtorsOnly] = useState(false)
   const load = useCallback(() => {
-    setCustomers(repos.contacts.search(search, 100))
-  }, [search])
+    const rows = repos.contacts.search(search.trim(), debtorsOnly ? 500 : 100)
+    setCustomers(debtorsOnly ? rows.filter((c) => c.balance > 0).sort((a, b) => b.balance - a.balance) : rows)
+  }, [search, debtorsOnly])
+  useEffect(() => {
+    const id = setTimeout(load, 200)
+    return () => clearTimeout(id)
+  }, [load])
 
   useFocusEffect(load)
 
@@ -92,6 +99,10 @@ export function CustomersScreen() {
         />
         <Button title={t('common.new')} icon="plus" onPress={openCreate} />
       </View>
+      <View style={styles.filterRow}>
+        <Chip label={t('customers.allCustomers')} selected={!debtorsOnly} onPress={() => setDebtorsOnly(false)} />
+        <Chip label={t('customers.debtorsOnly')} icon="banknote" selected={debtorsOnly} onPress={() => setDebtorsOnly(true)} />
+      </View>
 
       <FlatList
         data={customers}
@@ -128,15 +139,13 @@ export function CustomersScreen() {
                     onPress={() => setDebtTarget(item)}
                   />
                 ) : null}
-                {item.telegramChatId && (
-                  <IconButton
-                    icon="send"
-                    size={20}
-                    color={theme.primary}
-                    accessibilityLabel={t('customers.messageOnTelegram', { name: item.name })}
-                    onPress={() => setMessageTarget(item)}
-                  />
-                )}
+                <IconButton
+                  icon="send"
+                  size={20}
+                  color={theme.primary}
+                  accessibilityLabel={t('customers.messageFor', { name: item.name })}
+                  onPress={() => setMessageTarget(item)}
+                />
               </View>
             }
           />
@@ -197,77 +206,114 @@ export function CustomersScreen() {
   )
 }
 
+type Channel = 'sms' | 'telegram' | 'other'
+
+/**
+ * Message a customer: debt reminder or purchase history, over the phone's
+ * own SMS app, the store's Telegram bot (customers who connected it), or
+ * any app via the share sheet. The text is editable before sending.
+ */
 function MessageSheet({ contact, onClose }: { contact: ContactListItem; onClose: () => void }) {
   const theme = useTheme()
   const { t } = useTranslation()
   const { repos } = getServices()
   const { store } = useAuthStore()
+  const phone = normalizePhone(contact.phone)
+  const botReady = telegramConfigured() && !!contact.telegramChatId
+  const [channel, setChannel] = useState<Channel>(botReady ? 'telegram' : phone ? 'sms' : 'other')
   const [template, setTemplate] = useState<'debt' | 'history'>(contact.balance > 0 ? 'debt' : 'history')
+  const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
 
-  const configured = telegramConfigured()
-  const preview = !configured || !contact.telegramChatId
-    ? ''
-    : template === 'debt'
-      ? buildDebtMessage(contact.id, store?.name ?? '')
-      : buildHistoryMessage(contact.id)
+  useEffect(() => {
+    setText(template === 'debt' ? buildDebtMessage(contact.id, store?.name ?? '') : buildHistoryMessage(contact.id))
+  }, [template, contact.id])
+
+  const blocked = !text.trim() || (channel === 'sms' && !phone) || (channel === 'telegram' && !botReady)
 
   async function send() {
-    if (!contact.telegramChatId || sending) return
+    if (blocked || sending) return
     setSending(true)
     try {
-      const result = await sendTelegramMessage(contact.telegramChatId, preview)
-      repos.contacts.logMessage(contact.id, 'telegram', preview, result.success ? 'sent' : 'failed', result.error)
-      if (result.success) {
-        toast.success(t('customers.messageSent'))
+      if (channel === 'telegram') {
+        const result = await sendTelegramMessage(contact.telegramChatId!, text)
+        repos.contacts.logMessage(contact.id, 'telegram', text, result.success ? 'sent' : 'failed', result.error)
+        if (result.success) {
+          toast.success(t('customers.messageSent'))
+          onClose()
+        } else {
+          toast.error(result.error || t('customers.sendFailed'))
+        }
+      } else if (channel === 'sms') {
+        const opened = await openSmsComposer(phone!, text)
+        if (!opened) {
+          toast.error(t('customers.smsOpenFailed'))
+          return
+        }
+        repos.contacts.logMessage(contact.id, 'sms', text, 'sent')
         onClose()
-      } else {
-        toast.error(result.error || t('customers.sendFailed'))
+      } else if (await shareText(text)) {
+        repos.contacts.logMessage(contact.id, 'share', text, 'sent')
+        onClose()
       }
     } finally {
       setSending(false)
     }
   }
 
+  const hint =
+    channel === 'sms' ? (phone ? t('customers.smsHint') : t('customers.noPhone'))
+    : channel === 'other' ? t('customers.otherHint')
+    : !telegramConfigured() ? t('customers.botNotConfigured')
+    : !contact.telegramChatId ? t('customers.notConnectedYet')
+    : null
+  const hintIsWarning = (channel === 'sms' && !phone) || (channel === 'telegram' && !botReady)
+
   return (
     <Sheet
       visible
       onClose={onClose}
-      title={t('customers.messageTitle', { name: contact.name })}
+      title={t('customers.messageFor', { name: contact.name })}
       footer={
         <View style={styles.actions}>
           <Button title={t('common.cancel')} variant="secondary" onPress={onClose} style={styles.flex1} />
           <Button
-            title={t('customers.send')}
+            title={channel === 'sms' ? t('customers.openSms') : channel === 'other' ? t('customers.shareTo') : t('customers.send')}
             icon="send"
             onPress={send}
             loading={sending}
-            disabled={!configured || !contact.telegramChatId}
+            disabled={blocked}
             style={styles.flex2}
           />
         </View>
       }
     >
       <View style={styles.form}>
-        {!configured ? (
-          <Text style={[typeScale.sm, { color: theme.warning }]}>
-            {t('customers.botNotConfigured')}
-          </Text>
-        ) : !contact.telegramChatId ? (
-          <Text style={[typeScale.sm, { color: theme.warning }]}>
-            {t('customers.notConnectedYet')}
-          </Text>
-        ) : (
-          <>
-            <View style={styles.chipRow}>
-              <Chip label={t('customers.debtReminder')} selected={template === 'debt'} onPress={() => setTemplate('debt')} />
-              <Chip label={t('customers.purchaseHistory')} selected={template === 'history'} onPress={() => setTemplate('history')} />
-            </View>
-            <View style={[styles.preview, { borderColor: theme.border }]}>
-              <Text style={[typeScale.xs, { color: theme.textMuted }]}>{preview}</Text>
-            </View>
-          </>
-        )}
+        <Text style={[typeScale.sm, { color: theme.textMuted, fontWeight: '600' }]}>{t('customers.channel')}</Text>
+        <View style={styles.chipRow}>
+          <Chip label={t('customers.channelSms')} selected={channel === 'sms'} onPress={() => setChannel('sms')} />
+          <Chip label={t('customers.channelOther')} selected={channel === 'other'} onPress={() => setChannel('other')} />
+          <Chip label={t('customers.channelTelegramBot')} selected={channel === 'telegram'} onPress={() => setChannel('telegram')} />
+        </View>
+        {hint ? (
+          <Text style={[typeScale.sm, { color: hintIsWarning ? theme.warning : theme.textMuted }]}>{hint}</Text>
+        ) : null}
+
+        <Text style={[typeScale.sm, { color: theme.textMuted, fontWeight: '600' }]}>{t('customers.template')}</Text>
+        <View style={styles.chipRow}>
+          <Chip label={t('customers.debtReminder')} selected={template === 'debt'} onPress={() => setTemplate('debt')} />
+          <Chip label={t('customers.purchaseHistory')} selected={template === 'history'} onPress={() => setTemplate('history')} />
+        </View>
+
+        <Input
+          label={t('customers.messageText')}
+          value={text}
+          onChangeText={setText}
+          multiline
+          numberOfLines={8}
+          textAlignVertical="top"
+          style={styles.messageInput}
+        />
       </View>
     </Sheet>
   )
@@ -294,6 +340,7 @@ function DebtHistorySheet({
   const [showDeletePin, setShowDeletePin] = useState(false)
   const [ownerPin] = useState(() => repos.settings.get('owner_expense_pin'))
   const [saleDetail, setSaleDetail] = useState<SaleReceiptData | null>(null)
+  const [messageOpen, setMessageOpen] = useState(false)
 
   function openSale(saleId: number) {
     const data = repos.sales.receiptData(saleId)
@@ -416,7 +463,16 @@ function DebtHistorySheet({
             </Text>
           </View>
           {!fullyPaid && (
-            <Button title={t('debt.payDebt')} icon="banknote" onPress={() => setView('pay')} fullWidth />
+            <View style={styles.actions}>
+              <Button
+                title={t('customers.sendReminder')}
+                variant="secondary"
+                icon="send"
+                onPress={() => setMessageOpen(true)}
+                style={styles.flex1}
+              />
+              <Button title={t('debt.payDebt')} icon="banknote" onPress={() => setView('pay')} style={styles.flex1} />
+            </View>
           )}
         </View>
       }
@@ -485,6 +541,9 @@ function DebtHistorySheet({
       </View>
 
       <SaleDetailSheet data={saleDetail} onClose={() => setSaleDetail(null)} formatMoney={fmtUZS} />
+      {messageOpen && (
+        <MessageSheet contact={{ ...contact, balance }} onClose={() => setMessageOpen(false)} />
+      )}
 
       <PinConfirmModal
         visible={showDeletePin}
@@ -504,7 +563,8 @@ const styles = StyleSheet.create({
   rowRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   form: { gap: spacing.sm, paddingBottom: spacing.sm },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  preview: { borderWidth: 1, borderRadius: 8, padding: spacing.sm, maxHeight: 220 },
+  messageInput: { minHeight: 160, maxHeight: 260, paddingTop: spacing.sm },
+  filterRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   summaryBox: { borderWidth: 1, borderRadius: 8, padding: spacing.sm, gap: spacing.xs },
   footer: { gap: spacing.sm, marginTop: spacing.sm },
   historyListInner: { gap: spacing.xs },

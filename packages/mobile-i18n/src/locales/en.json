@@ -377,7 +377,23 @@
     "clearFailed": "Failed to clear",
     "deleteCustomer": "Delete customer",
     "deleted": "{{name}} deleted",
-    "ownerPinToDelete": "Owner PIN required to delete"
+    "ownerPinToDelete": "Owner PIN required to delete",
+    "channelSms": "SMS",
+    "channelTelegramBot": "Telegram bot",
+    "channelOther": "WhatsApp / other",
+    "channel": "Send via",
+    "template": "Message type",
+    "messageText": "Message text (editable)",
+    "noPhone": "This customer has no phone number — add one first.",
+    "smsHint": "Your phone's SMS app opens — tap Send there. It goes from your own SIM.",
+    "otherHint": "The share menu opens — pick WhatsApp, Telegram or any app.",
+    "smsOpenFailed": "Could not open the SMS app",
+    "openSms": "Open SMS",
+    "shareTo": "Share",
+    "sendReminder": "Send reminder",
+    "messageFor": "Message to {{name}}",
+    "debtorsOnly": "Debtors only",
+    "allCustomers": "All"
   },
   "more": {
     "expensesSubtitle": "Rent, utilities, salaries, supplies…",
@@ -544,7 +560,8 @@
     "createdButNotFound": "Product created but could not be found — check the list",
     "each": "{{price}} each",
     "decreaseQty": "Decrease {{name}} quantity",
-    "increaseQty": "Increase {{name}} quantity"
+    "increaseQty": "Increase {{name}} quantity",
+    "scalePluNotFound": "Scale label: no product with code {{plu}}. Put this number in the product's Code / PLU field."
   },
   "payment": {
     "total": "Total",

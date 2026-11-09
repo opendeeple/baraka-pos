@@ -377,7 +377,23 @@
     "clearFailed": "Не удалось очистить",
     "deleteCustomer": "Удалить клиента",
     "deleted": "{{name}} удалён",
-    "ownerPinToDelete": "Для удаления нужен PIN владельца"
+    "ownerPinToDelete": "Для удаления нужен PIN владельца",
+    "channelSms": "SMS",
+    "channelTelegramBot": "Telegram-бот",
+    "channelOther": "WhatsApp / другое",
+    "channel": "Куда отправить",
+    "template": "Тип сообщения",
+    "messageText": "Текст сообщения (можно изменить)",
+    "noPhone": "У клиента нет номера телефона — сначала добавьте номер.",
+    "smsHint": "Откроется SMS-приложение телефона — нажмите там «Отправить». Сообщение уйдёт с вашей SIM-карты.",
+    "otherHint": "Откроется меню «Поделиться» — выберите WhatsApp, Telegram или другое приложение.",
+    "smsOpenFailed": "Не удалось открыть SMS-приложение",
+    "openSms": "Открыть SMS",
+    "shareTo": "Поделиться",
+    "sendReminder": "Отправить напоминание",
+    "messageFor": "Сообщение: {{name}}",
+    "debtorsOnly": "Только должники",
+    "allCustomers": "Все"
   },
   "more": {
     "expensesSubtitle": "Аренда, коммунальные, зарплата, снабжение…",
@@ -544,7 +560,8 @@
     "createdButNotFound": "Товар создан, но не найден — проверьте список",
     "each": "{{price}} / шт",
     "decreaseQty": "Уменьшить количество: {{name}}",
-    "increaseQty": "Увеличить количество: {{name}}"
+    "increaseQty": "Увеличить количество: {{name}}",
+    "scalePluNotFound": "Весовая этикетка: товар с кодом {{plu}} не найден. Впишите этот номер в поле «Код / PLU» товара."
   },
   "payment": {
     "total": "Итого",

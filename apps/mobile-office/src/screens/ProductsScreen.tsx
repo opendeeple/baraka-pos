@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { FlatList, ScrollView, StyleSheet, Switch, View } from 'react-native'
 import { useFocusEffect } from '@react-navigation/native'
 import { fmtUZS } from '@baraka/app-core'
@@ -60,6 +60,12 @@ export function ProductsScreen() {
   }, [search])
 
   useFocusEffect(load)
+  // Filter as you type (it used to wait for the keyboard's search key) —
+  // a local SQLite query, cheap enough to run per keystroke after a pause.
+  useEffect(() => {
+    const id = setTimeout(load, 200)
+    return () => clearTimeout(id)
+  }, [load])
 
   const filteredCategories = useMemo(() => {
     const q = categorySearch.trim().toLowerCase()

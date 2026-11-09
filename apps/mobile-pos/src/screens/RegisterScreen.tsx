@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
-import { fmtUZS } from '@baraka/app-core'
+import { fmtUZS, parseScaleBarcode, pluVariants, readScaleConfig, SCALE_SETTING_KEY } from '@baraka/app-core'
 import { PULL_TABLE_ORDER } from '@baraka/sync-engine'
 import { useSyncSocket } from '@baraka/mobile-shell'
 import type { CategoryItem, ProductListItem } from '@baraka/data'
@@ -193,13 +193,25 @@ export function RegisterScreen({ navigation }: Props) {
     []
   )
 
+  /** Exact lookup for a scanned/typed code. Returns true when the code was
+   *  handled (found, or recognised as a scale label) — false means "unknown
+   *  code", which offers quick-add. Mirrors desktop handleBarcodeScanned. */
   function submitBarcode(code: string): boolean {
-    const hit = repos.products.findByBarcode(code.trim())
+    const hit = repos.products.findByBarcode(code)
     if (hit) {
       addScanned(hit)
       return true
     }
-    return false
+    // A weighing-scale label: product by PLU, weight straight into the cart.
+    const scale = parseScaleBarcode(code.trim(), readScaleConfig(repos.settings.get(SCALE_SETTING_KEY)))
+    if (!scale) return false
+    const weighed = repos.products.findByPlu(pluVariants(scale.plu))
+    if (!weighed) {
+      toast.error(t('pos.scalePluNotFound', { plu: scale.plu }))
+      return true // it was a scale label — don't offer to create a product from it
+    }
+    addCalculatorLines(weighed, [{ quantity: scale.weightKg, unitPrice: weighed.price }])
+    return true
   }
 
   const gridPane = (

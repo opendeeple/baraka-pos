@@ -34,13 +34,13 @@ export function BarcodeScannerModal({ visible, onClose, onScan }: BarcodeScanner
             style={StyleSheet.absoluteFill}
             facing="back"
             barcodeScannerSettings={{
-              barcodeTypes: ['ean13', 'ean8', 'code128', 'code39', 'upc_a', 'upc_e', 'qr'],
+              barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e', 'code128', 'code39', 'code93', 'itf14', 'codabar', 'qr'],
             }}
             onBarcodeScanned={({ data }) => {
               const now = Date.now()
               if (data === lastScan.current.code && now - lastScan.current.at < 2000) return
               lastScan.current = { code: data, at: now }
-              onScan(data)
+              onScan(String(data).trim())
             }}
           />
         ) : (

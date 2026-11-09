@@ -53,6 +53,18 @@ const PRODUCT_SELECT = `
   )
   WHERE p.is_active = 1 AND (p.deleted_at IS NULL)`
 
+/** Spellings a scanned code may be stored under — a phone camera reports an
+ *  EAN-13 starting with 0 as a 12-digit UPC-A; typed codes may carry spaces.
+ *  (Twin of app-core's barcodeCandidates; data doesn't depend on app-core.) */
+function barcodeVariants(raw: string): string[] {
+  const code = raw.trim().replace(/\s+/g, '')
+  if (!code) return []
+  const out = [code]
+  if (/^\d{12}$/.test(code)) out.push(`0${code}`)
+  if (/^0\d{12}$/.test(code)) out.push(code.slice(1))
+  return Array.from(new Set(out))
+}
+
 function mapProduct(row: Record<string, any>): ProductListItem {
   return {
     id: row.id,
@@ -159,10 +171,15 @@ export function createProductRepository(db: DbAdapter, uuid?: () => string, enqu
     list(opts: { search?: string; categoryId?: number; limit?: number } = {}): ProductListItem[] {
       const clauses: string[] = []
       const params: unknown[] = []
-      if (opts.search) {
-        clauses.push(`(p.name LIKE ? OR p.barcode LIKE ? OR p.sku LIKE ?)`)
-        const like = `%${opts.search}%`
-        params.push(like, like, like)
+      const term = opts.search?.trim()
+      if (term) {
+        // Alias barcodes too — the desktop till finds a product by any code
+        // registered against it, so typing one here must as well.
+        clauses.push(`(p.name LIKE ? OR p.barcode LIKE ? OR p.sku LIKE ?
+          OR EXISTS (SELECT 1 FROM product_barcodes pbc
+                     WHERE pbc.product_id = p.id AND pbc.deleted_at IS NULL AND pbc.barcode LIKE ?))`)
+        const like = `%${term}%`
+        params.push(like, like, like, like)
       }
       if (opts.categoryId) {
         clauses.push(`p.category_id = ?`)
@@ -175,16 +192,32 @@ export function createProductRepository(db: DbAdapter, uuid?: () => string, enqu
     },
 
     findByBarcode(barcode: string): ProductListItem | null {
-      const row = db.get<Record<string, any>>(`${PRODUCT_SELECT} AND p.barcode = ? LIMIT 1`, [barcode])
-      if (row) return mapProduct(row)
-      // Also answers to an alias barcode (an older batch's packaging, a
-      // supplier's own code) registered against this product.
-      const alias = db.get<{ product_id: number }>(
-        `SELECT product_id FROM product_barcodes WHERE barcode = ? AND deleted_at IS NULL LIMIT 1`, [barcode]
+      for (const code of barcodeVariants(barcode)) {
+        const row = db.get<Record<string, any>>(`${PRODUCT_SELECT} AND p.barcode = ? LIMIT 1`, [code])
+        if (row) return mapProduct(row)
+        // Also answers to an alias barcode (an older batch's packaging, a
+        // supplier's own code) registered against this product.
+        const alias = db.get<{ product_id: number }>(
+          `SELECT product_id FROM product_barcodes WHERE barcode = ? AND deleted_at IS NULL LIMIT 1`, [code]
+        )
+        if (alias) {
+          const aliasRow = db.get<Record<string, any>>(`${PRODUCT_SELECT} AND p.id = ? LIMIT 1`, [alias.product_id])
+          if (aliasRow) return mapProduct(aliasRow)
+        }
+      }
+      return null
+    },
+
+    /** A weighing-scale label's product, by its PLU (stored as the
+     *  product's SKU or barcode, leading zeros optional) — mirrors desktop. */
+    findByPlu(pluVariants: string[]): ProductListItem | null {
+      if (pluVariants.length === 0) return null
+      const marks = pluVariants.map(() => '?').join(',')
+      const row = db.get<Record<string, any>>(
+        `${PRODUCT_SELECT} AND (p.sku IN (${marks}) OR p.barcode IN (${marks})) LIMIT 1`,
+        [...pluVariants, ...pluVariants]
       )
-      if (!alias) return null
-      const aliasRow = db.get<Record<string, any>>(`${PRODUCT_SELECT} AND p.id = ? LIMIT 1`, [alias.product_id])
-      return aliasRow ? mapProduct(aliasRow) : null
+      return row ? mapProduct(row) : null
     },
 
     categories(): CategoryItem[] {
