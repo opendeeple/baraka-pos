@@ -191,3 +191,54 @@ export function labelsHtml(
     .digits { font-size: ${(s.name * 0.75).toFixed(2)}mm; text-align: center; letter-spacing: 0.3mm; }
   </style></head><body>${pages.join('')}</body></html>`
 }
+
+export interface WeighedLabelItem {
+  name: string
+  /** Scale-format EAN-13 (prefix + PLU + weight + check). */
+  code: string
+  weightKg: number
+  pricePerKg: number
+  copies?: number
+}
+
+/**
+ * Sticker for goods weighed on an ordinary scale (see weighedLabel.ts): the
+ * total price is the headline — that's what the customer and cashier read —
+ * with weight × per-kg price under the name, and a packing date.
+ */
+export function weighedLabelHtml(
+  item: WeighedLabelItem,
+  size: LabelSize,
+  opts: { storeName?: string; currency: string; perKg: string; kg: string; date: string }
+): string {
+  const s = labelGeometry(size)
+  const svg = ean13Svg(item.code, s.module, s.bar)
+  const total = Math.round(item.weightKg * item.pricePerKg)
+  const kgText = item.weightKg.toLocaleString('ru-RU', { minimumFractionDigits: 3, maximumFractionDigits: 3 })
+  const page = `<div class="label">
+    ${opts.storeName ? `<div class="store">${esc(opts.storeName)}</div>` : ''}
+    <div class="name">${esc(item.name)}</div>
+    <div class="calc">${kgText} ${esc(opts.kg)} × ${money(item.pricePerKg)} <span class="unit">${esc(opts.currency)} ${esc(opts.perKg)}</span></div>
+    <div class="price">${money(total)} <span class="cur">${esc(opts.currency)}</span></div>
+    <div class="code">${svg}</div>
+    <div class="date">${esc(opts.date)}</div>
+  </div>`
+  const pages = Array.from({ length: Math.max(1, item.copies ?? 1) }, () => page)
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+    @page { size: ${s.w}mm ${s.h}mm; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #fff; color: #000; font-family: Arial, 'Segoe UI', sans-serif; }
+    .label { width: ${s.w}mm; height: ${s.h}mm; padding: 1.2mm 1.5mm; overflow: hidden;
+      display: flex; flex-direction: column; page-break-after: always; break-after: page; }
+    .label:last-child { page-break-after: auto; break-after: auto; }
+    .store { font-size: ${(s.name * 0.7).toFixed(2)}mm; font-weight: 700; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+    .name { font-size: ${s.name}mm; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .calc { font-size: ${(s.name * 0.8).toFixed(2)}mm; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+    .price { font-size: ${s.price}mm; font-weight: 800; line-height: 1.05; margin-top: auto; white-space: nowrap; }
+    .cur, .unit { font-size: ${(s.price * 0.42).toFixed(2)}mm; font-weight: 600; }
+    .calc .unit { font-size: inherit; font-weight: 400; }
+    .code { text-align: center; margin-top: 0.4mm; }
+    .code svg { display: block; margin: 0 auto; max-width: 100%; }
+    .date { font-size: ${(s.name * 0.6).toFixed(2)}mm; text-align: right; line-height: 1; }
+  </style></head><body>${pages.join('')}</body></html>`
+}

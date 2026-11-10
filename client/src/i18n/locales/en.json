@@ -151,7 +151,7 @@
     "labelCalibrateHint": "The printer feeds a few stickers and measures the sticker and gap itself. Use it when labels run over onto the next sticker, or after changing the roll.",
     "labelCalibrateDone": "Printer calibrated",
     "labelCalibrateFailed": "Calibration failed",
-    "receivingLabelTitle":"Labels when receiving goods",
+    "receivingLabelTitle": "Labels when receiving goods",
     "receivingLabelHint": "When a delivery is received, a barcode-less product gets one generated and a label prints per unit — choose where it prints here.",
     "receivingLabelMode": "Print as",
     "receivingLabelModeSticker": "Adhesive label",
@@ -1121,5 +1121,28 @@
     "before": "Without discount",
     "after": "With discount",
     "tooMuch": "Discount exceeds the price"
+  },
+  "weighed": {
+    "button": "Weighed item",
+    "title": "Label for weighed goods",
+    "searchOrScan": "Search a product or scan its barcode",
+    "noKgProducts": "No products sold by kg",
+    "pickHint": "Pick a product sold by kg on the left, or scan its barcode",
+    "weightGrams": "Weight (as shown on the scale)",
+    "grams": "g",
+    "kg": "kg",
+    "total": "Total price",
+    "copies": "Copies",
+    "print": "Print label",
+    "footerHint": "Type the grams and press Enter — the label prints, ready for the next one",
+    "printed": "Printed: {{kg}} kg — UZS {{total}}",
+    "noPrice": "This product has no price — set one first",
+    "tooHeavy": "One label holds at most {{max}} kg",
+    "pluAssigned": "{{name}} got scale code (PLU) {{plu}}",
+    "pluNonNumeric": "The \"Code / PLU\" field says \"{{sku}}\" — it must be digits only. Edit the product: enter a number or clear the field.",
+    "pluTooLong": "\"Code / PLU\" must be at most {{len}} digits",
+    "pluDuplicate": "Product \"{{other}}\" already uses this PLU — give this one another number",
+    "notAKgProduct": "{{code}} — not a by-weight product, or not found",
+    "scaleSettingFailed": "Could not switch on the scale setting"
   }
 }

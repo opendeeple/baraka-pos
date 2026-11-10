@@ -3,8 +3,9 @@ import { v4 as uuidv4 } from 'uuid'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Search, Edit2, Trash2, Package, AlertTriangle, ImagePlus, X, Tag, Tags } from 'lucide-react'
+import { Plus, Search, Edit2, Trash2, Package, AlertTriangle, ImagePlus, X, Tag, Tags, Scale } from 'lucide-react'
 import { LabelPrintModal } from '../../components/backoffice/LabelPrintModal'
+import { WeighedLabelModal } from '../../components/backoffice/WeighedLabelModal'
 import { BackOfficeLayout } from '../../components/layout/BackOfficeLayout'
 import { fmtUZS } from '../../lib/currency'
 import { logAudit } from '../../lib/audit'
@@ -52,6 +53,7 @@ export default function ProductsScreen() {
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [showLabels, setShowLabels] = useState(false)
+  const [showWeighed, setShowWeighed] = useState(false)
   // Extra barcodes this product also answers to (an older batch's packaging,
   // a supplier's own code) — diffed against originalExtraBarcodes on save.
   const [extraBarcodes, setExtraBarcodes] = useState<string[]>([])
@@ -353,10 +355,12 @@ export default function ProductsScreen() {
         actions={<>
           <Button variant="secondary" icon={Tags} onClick={() => navigate('/backoffice/categories')}>{t('nav.categories')}</Button>
           <Button variant="secondary" icon={Tag} onClick={() => setShowLabels(true)}>{t('labels.button')}</Button>
+          <Button variant="secondary" icon={Scale} onClick={() => setShowWeighed(true)}>{t('weighed.button')}</Button>
           <Button icon={Plus} onClick={openCreate}>{t('products.addProduct')}</Button>
         </>}
       />
       {showLabels && <LabelPrintModal onClose={() => setShowLabels(false)} />}
+      {showWeighed && <WeighedLabelModal onClose={() => setShowWeighed(false)} />}
 
       <div className="shrink-0 px-6 py-3 border-b border-dark-border flex gap-3">
         <div className="relative flex-1 max-w-xs">

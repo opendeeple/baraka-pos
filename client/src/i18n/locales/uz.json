@@ -151,7 +151,7 @@
     "labelCalibrateHint": "Printer bir necha stikerni o'tkazib, stiker va oraliqni o'zi o'lchaydi. Yorliqlar bir stikerdan boshqasiga o'tib ketsa yoki rulon almashtirilganda bosing.",
     "labelCalibrateDone": "Printer kalibrlandi",
     "labelCalibrateFailed": "Kalibrlab bo'lmadi",
-    "receivingLabelTitle":"Qabul qilishda etiketka chiqarish",
+    "receivingLabelTitle": "Qabul qilishda etiketka chiqarish",
     "receivingLabelHint": "Yuk qabul qilinganda strix-kodsiz mahsulotga kod yaratilib, kelgan son bo'yicha etiketka chop etiladi — qayerga chiqarilishini shu yerdan tanlang.",
     "receivingLabelMode": "Chiqarish turi",
     "receivingLabelModeSticker": "Yopishtiriladigan yorliqqa",
@@ -1116,5 +1116,28 @@
     "before": "Chegirmasiz",
     "after": "Chegirma bilan",
     "tooMuch": "Chegirma narxdan katta"
+  },
+  "weighed": {
+    "button": "Tortilgan mahsulot",
+    "title": "Tortilgan mahsulotga etiketka",
+    "searchOrScan": "Mahsulotni qidiring yoki shtrix-kodini skanerlang",
+    "noKgProducts": "Kg bilan sotiladigan mahsulot topilmadi",
+    "pickHint": "Chapdan kg bilan sotiladigan mahsulotni tanlang yoki uning shtrix-kodini skanerlang",
+    "weightGrams": "Og'irlik (tarozida ko'rsatilgani)",
+    "grams": "g",
+    "kg": "kg",
+    "total": "Jami narx",
+    "copies": "Nusxa",
+    "print": "Etiketka chiqarish",
+    "footerHint": "Grammni yozing va Enter bosing — etiketka chiqadi, keyingi mijozga tayyor",
+    "printed": "Chop etildi: {{kg}} kg — UZS {{total}}",
+    "noPrice": "Bu mahsulotning narxi yo'q — avval narx kiriting",
+    "tooHeavy": "Bir etiketkaga ko'pi bilan {{max}} kg sig'adi",
+    "pluAssigned": "{{name}} uchun tarozi kodi (PLU) {{plu}} berildi",
+    "pluNonNumeric": "«Kod / tarozi PLU» maydonida «{{sku}}» yozilgan — u faqat raqam bo'lishi kerak. Mahsulotni tahrirlab, raqam kiriting yoki maydonni bo'shating.",
+    "pluTooLong": "«Kod / tarozi PLU» ko'pi bilan {{len}} xonali raqam bo'lishi kerak",
+    "pluDuplicate": "Bu PLU raqami «{{other}}» mahsulotida ham bor — mahsulotga boshqa raqam bering",
+    "notAKgProduct": "{{code}} — kg bilan sotiladigan mahsulot emas yoki topilmadi",
+    "scaleSettingFailed": "Tarozi sozlamasini yoqib bo'lmadi"
   }
 }
