@@ -1,6 +1,7 @@
 import { app, BrowserWindow, shell, ipcMain, screen, dialog } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
+import { guardMainProcessNetwork, guardRendererNetwork, isSandbox, SANDBOX_TITLE_SUFFIX } from './services/sandbox'
 import { initDatabase } from './services/db.service'
 import { logger } from './services/logger.service'
 import { initAutoUpdater } from './services/updater.service'
@@ -23,6 +24,7 @@ import { registerNotifyIpc } from './ipc/notify.ipc'
 app.setName('baraka-pos')
 
 const isTraining = process.argv.includes('--training')
+guardMainProcessNetwork()
 
 let mainWindow: BrowserWindow | null = null
 let customerWindow: BrowserWindow | null = null
@@ -40,7 +42,7 @@ function createMainWindow(): BrowserWindow {
     minHeight: 700,
     show: false,
     autoHideMenuBar: true,
-    title: isTraining ? 'BarakaPOS [TRAINING MODE]' : 'BarakaPOS',
+    title: (isTraining ? 'BarakaPOS [TRAINING MODE]' : 'BarakaPOS') + (isSandbox ? SANDBOX_TITLE_SUFFIX : ''),
     ...(process.platform === 'linux' ? { icon: join(__dirname, '../../resources/icon.png') } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -131,7 +133,8 @@ app.whenReady().then(async () => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  logger.info('App starting', { version: app.getVersion(), training: isTraining })
+  guardRendererNetwork()
+  logger.info('App starting', { version: app.getVersion(), training: isTraining, sandbox: isSandbox })
 
   try {
     await initDatabase(isTraining)
@@ -152,7 +155,7 @@ app.whenReady().then(async () => {
   registerAuthIpc()
   registerShiftIpc()
   registerFilesIpc(() => mainWindow)
-  registerNotifyIpc(isTraining)
+  registerNotifyIpc(isTraining || isSandbox)
 
   // App-level IPC (getVersion and isTraining are in session.ipc.ts — only add extras here)
   ipcMain.handle('app:getLogPath', () => logger.getLogPath())

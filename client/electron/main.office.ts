@@ -1,6 +1,7 @@
 import { app, BrowserWindow, shell, ipcMain, dialog } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
+import { guardMainProcessNetwork, guardRendererNetwork, isSandbox, SANDBOX_TITLE_SUFFIX } from './services/sandbox'
 import { initDatabase } from './services/db.service'
 import { logger } from './services/logger.service'
 import { initAutoUpdater } from './services/updater.service'
@@ -26,6 +27,7 @@ import { startCreditorReminderScheduler } from './services/creditorReminder.serv
 // settings) — package.json's "name" alone resolves inconsistently depending
 // on how the app is launched.
 app.setName('baraka-pos')
+guardMainProcessNetwork()
 
 let mainWindow: BrowserWindow | null = null
 
@@ -41,7 +43,7 @@ function createMainWindow(): BrowserWindow {
     minHeight: 700,
     show: false,
     autoHideMenuBar: true,
-    title: 'BarakaPOS Office',
+    title: 'BarakaPOS Office' + (isSandbox ? SANDBOX_TITLE_SUFFIX : ''),
     ...(process.platform === 'linux' ? { icon: join(__dirname, '../../resources/icon.png') } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -91,7 +93,8 @@ app.whenReady().then(async () => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  logger.info('Office app starting', { version: app.getVersion() })
+  guardRendererNetwork()
+  logger.info('Office app starting', { version: app.getVersion(), sandbox: isSandbox })
 
   try {
     await initDatabase(false)
@@ -112,10 +115,13 @@ app.whenReady().then(async () => {
   registerFilesIpc(() => mainWindow)
   registerTelegramIpc()
   registerSmsIpc()
-  registerNotifyIpc()
-  startTelegramPolling()
-  startAutoReminderScheduler()
-  startCreditorReminderScheduler()
+  registerNotifyIpc(isSandbox)
+  // Background jobs that message real customers never run against a copy.
+  if (!isSandbox) {
+    startTelegramPolling()
+    startAutoReminderScheduler()
+    startCreditorReminderScheduler()
+  }
 
   ipcMain.handle('app:getLogPath', () => logger.getLogPath())
   ipcMain.handle('app:openLogs', () => shell.showItemInFolder(logger.getLogPath()))

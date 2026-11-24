@@ -3,6 +3,7 @@ import { app } from 'electron'
 import { join } from 'path'
 import { existsSync, mkdirSync, readdirSync, statSync, unlinkSync } from 'fs'
 import { runMigrations as runSchemaMigrations, type SchemaDb } from '@baraka/db-schema'
+import { SANDBOX_DB } from './sandbox'
 
 let db: Database.Database
 const BACKUP_RETENTION_DAYS = 14
@@ -23,7 +24,8 @@ function schemaAdapter(database: Database.Database): SchemaDb {
 export async function initDatabase(training = false): Promise<void> {
   const userDataPath = app.getPath('userData')
   const dbFile = training ? 'baraka_training.db' : 'baraka.db'
-  const dbPath = join(userDataPath, dbFile)
+  // Sandbox: a copy of the database somewhere else, never the live file.
+  const dbPath = SANDBOX_DB ?? join(userDataPath, dbFile)
 
   db = new Database(dbPath)
   db.pragma('journal_mode = WAL')
@@ -36,7 +38,7 @@ export async function initDatabase(training = false): Promise<void> {
   // itself getting corrupted (a bad write, a crash mid-write, a failing
   // disk) with no way to tell until it's too late. Training's practice data
   // isn't worth protecting the same way, so it's skipped.
-  if (!training) backupDatabaseIfDue(dbPath)
+  if (!training && !SANDBOX_DB) backupDatabaseIfDue(dbPath)
 
   console.log(`✅ SQLite initialized: ${dbPath}`)
 }
