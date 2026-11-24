@@ -116,7 +116,9 @@ export default function POSScreen() {
       const q = `%${debouncedSearch.trim()}%`
       params.push(q, q)
     }
-    sql += ` ORDER BY p.name LIMIT 200`
+    // In-stock goods first (or not stock-tracked) so the cashier isn't
+    // scrolling past sold-out tiles; sold-out ones keep their place below.
+    sql += ` ORDER BY CASE WHEN p.is_stock_managed = 0 OR COALESCE(ps.quantity, 0) > 0 THEN 0 ELSE 1 END, p.name LIMIT 200`
     const rows = await window.electronAPI.db.query(sql, params) as LocalProduct[]
     setProducts(rows)
   }

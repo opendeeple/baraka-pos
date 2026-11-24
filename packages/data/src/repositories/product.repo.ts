@@ -187,7 +187,9 @@ export function createProductRepository(db: DbAdapter, uuid?: () => string, enqu
       }
       const where = clauses.length ? ` AND ${clauses.join(' AND ')}` : ''
       // Featured products lead the grid — fewest taps for the biggest sellers.
-      const limit = ` ORDER BY p.is_featured DESC, p.name LIMIT ${Math.min(opts.limit ?? 200, 1000)}`
+      // In stock (or not stock-tracked) before sold-out — then featured, then name.
+      const limit = ` ORDER BY CASE WHEN p.is_stock_managed = 0 OR COALESCE(s.quantity, 0) > 0 THEN 0 ELSE 1 END,
+        p.is_featured DESC, p.name LIMIT ${Math.min(opts.limit ?? 200, 1000)}`
       return db.all<Record<string, any>>(PRODUCT_SELECT + where + limit, params).map(mapProduct)
     },
 
