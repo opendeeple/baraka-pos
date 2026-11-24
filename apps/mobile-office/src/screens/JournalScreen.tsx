@@ -122,12 +122,12 @@ export function JournalScreen() {
   return (
     <Screen padded={false}>
       <View style={styles.filterArea}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chipRow}>
           {GROUPS.map((g) => (
             <Chip key={g} label={t(GROUP_I18N[g])} selected={group === g} onPress={() => setGroup(g)} />
           ))}
         </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chipRow}>
           {PERIODS.map((p) => (
             <Chip key={String(p.value)} label={t(p.i18nKey)} selected={period === p.value} onPress={() => setPeriod(p.value)} />
           ))}
@@ -167,5 +167,6 @@ export function JournalScreen() {
 const styles = StyleSheet.create({
   filterArea: { padding: spacing.md, gap: spacing.sm },
   chipRow: { flexDirection: 'row', gap: spacing.xs, paddingRight: spacing.lg },
+  chipScroll: { flexGrow: 0, flexShrink: 0 },
   list: { paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: spacing.sm },
 })

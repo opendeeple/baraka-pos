@@ -3,15 +3,36 @@ import * as SQLite from 'expo-sqlite'
 import type { SchemaDb } from '@baraka/db-schema'
 import type { DbAdapter } from '@baraka/data'
 import { runMigrations } from '@baraka/db-schema'
+import { getSandboxBytes } from './webSandbox'
 
 let db: SQLite.SQLiteDatabase | null = null
 
 export function openDatabase(): SQLite.SQLiteDatabase {
   if (db) return db
-  db = SQLite.openDatabaseSync('baraka.db')
-  db.execSync('PRAGMA journal_mode = WAL')
+  // Web sandbox (Chrome preview): an in-memory copy of the database, never
+  // a real file — see webSandbox.tsx.
+  const sandbox = getSandboxBytes()
+  db = sandbox ? SQLite.deserializeDatabaseSync(sandbox) : SQLite.openDatabaseSync('baraka.db')
+  if (!sandbox) db.execSync('PRAGMA journal_mode = WAL')
   db.execSync('PRAGMA foreign_keys = ON')
-  runMigrations(schemaAdapter(db))
+  const adapter = schemaAdapter(db)
+  if (sandbox) {
+    // The shared migrations re-run every "ALTER TABLE … ADD COLUMN" and skip
+    // the ones that already exist by matching "duplicate column" in the
+    // error text. expo-sqlite's web worker loses that text ("[object
+    // Object]"), so in the browser sandbox check the column up front.
+    const opened = db
+    const exec = adapter.exec
+    adapter.exec = (sql) => {
+      const m = /^\s*ALTER\s+TABLE\s+["`]?(\w+)["`]?\s+ADD\s+COLUMN\s+["`]?(\w+)/i.exec(sql)
+      if (m) {
+        const cols = opened.getAllSync<{ name: string }>(`PRAGMA table_info(${m[1]})`)
+        if (cols.some((c) => c.name.toLowerCase() === m[2].toLowerCase())) return
+      }
+      exec(sql)
+    }
+  }
+  runMigrations(adapter)
   return db
 }
 

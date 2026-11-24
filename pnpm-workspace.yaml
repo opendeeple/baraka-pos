@@ -1,6 +1,9 @@
 packages:
-  - 'client'
-  - 'server'
-  - 'shared'
-  - 'packages/*'
-  - 'apps/*'
+  - client
+  - server
+  - shared
+  - packages/*
+  - apps/*
+
+patchedDependencies:
+  expo-sqlite@57.0.1: patches/expo-sqlite@57.0.1.patch

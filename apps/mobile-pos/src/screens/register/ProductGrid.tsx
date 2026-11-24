@@ -115,7 +115,8 @@ export function ProductGrid({ products, categories, categoryId, onCategory, onAd
 }
 
 const styles = StyleSheet.create({
-  chips: { flexGrow: 0, marginBottom: spacing.sm },
+  // flexShrink 0: the product list below must not squeeze the chip row flat.
+  chips: { flexGrow: 0, flexShrink: 0, marginBottom: spacing.sm },
   chipsInner: { gap: spacing.sm, paddingRight: spacing.lg },
   columnGap: { gap: spacing.sm },
   listInner: { gap: spacing.sm, paddingBottom: 96, flexGrow: 1 },

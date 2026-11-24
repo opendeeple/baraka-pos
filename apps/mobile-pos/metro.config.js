@@ -48,4 +48,38 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   return (defaultResolveRequest ?? ctx.resolveRequest)(ctx, moduleName, platform)
 }
 
+// ---------------------------------------------------------------- web
+// Browser preview (`expo start --web`) — used for checking UI on a PC.
+// expo-sqlite's web build runs SQLite as WASM with SharedArrayBuffer, which
+// browsers only allow on a cross-origin-isolated page: these two headers.
+config.resolver.assetExts = [...config.resolver.assetExts, 'wasm']
+// Native-only modules get an empty stand-in on web.
+const WEB_STUBS = new Set(['react-native-tcp-socket'])
+const nativeResolve = config.resolver.resolveRequest
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (platform === 'web' && WEB_STUBS.has(moduleName)) return { type: 'empty' }
+  return nativeResolve(context, moduleName, platform)
+}
+// Sandbox: BARAKA_SANDBOX_DB (a COPY of the database, see
+// scripts/mobile-web-sandbox.mjs) is served at /__sandbox.db for the app
+// to load into memory. Never set in normal builds.
+const fs = require('fs')
+const SANDBOX_DB = process.env.BARAKA_SANDBOX_DB
+config.server = config.server || {}
+const prevEnhance = config.server.enhanceMiddleware
+config.server.enhanceMiddleware = (middleware, server) => {
+  const inner = prevEnhance ? prevEnhance(middleware, server) : middleware
+  return (req, res, next) => {
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin')
+    res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp')
+    if (SANDBOX_DB && req.url && req.url.split('?')[0] === '/__sandbox.db') {
+      res.setHeader('Content-Type', 'application/octet-stream')
+      res.setHeader('Cache-Control', 'no-store')
+      fs.createReadStream(SANDBOX_DB).pipe(res)
+      return
+    }
+    return inner(req, res, next)
+  }
+}
+
 module.exports = config

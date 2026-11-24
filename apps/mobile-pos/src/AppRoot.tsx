@@ -61,6 +61,7 @@ export default function AppRoot() {
       loadPersistedLanguage(getServices().repos.settings)
       setReady(true)
     } catch (err) {
+      console.error('Database init failed', err)
       setBootError(err instanceof Error ? err.message : t('common.dbInitFailed'))
     }
   }, [])
