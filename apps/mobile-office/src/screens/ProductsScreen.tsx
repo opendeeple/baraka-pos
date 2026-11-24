@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { FlatList, StyleSheet, Switch, View } from 'react-native'
+import { FlatList, Image, StyleSheet, Switch, View } from 'react-native'
 import { useFocusEffect } from '@react-navigation/native'
 import { fmtUZS } from '@baraka/app-core'
 import type { CategoryItem, ProductListItem } from '@baraka/data'
@@ -18,6 +18,7 @@ import {
   useTheme,
   Text,
   Select,
+  IconTile,
 } from '@baraka/mobile-ui'
 import { useTranslation } from '@baraka/mobile-i18n'
 import { radius, spacing, type as typeScale } from '@baraka/ui-tokens'
@@ -154,6 +155,13 @@ export function ProductsScreen() {
         renderItem={({ item }) => (
           <ListRow
             title={item.name}
+            left={
+              item.imageUrl ? (
+                <Image source={{ uri: item.imageUrl }} style={[styles.thumb, { backgroundColor: theme.bg }]} resizeMode="cover" />
+              ) : (
+                <IconTile icon="package" tone={item.isStockManaged && item.stock <= 0 ? 'red' : 'violet'} size="sm" />
+              )
+            }
             subtitle={`${item.barcode ?? item.sku ?? '—'} · ${item.isStockManaged ? t('products.stock', { count: item.stock }) : t('products.unmanaged')}`}
             onPress={() => openEdit(item)}
             right={
@@ -272,6 +280,7 @@ const styles = StyleSheet.create({
   chipRow: { flexDirection: 'row', gap: spacing.xs, paddingRight: spacing.lg },
   flex1: { flex: 1 },
   flex2: { flex: 2 },
+  thumb: { width: 36, height: 36, borderRadius: 10 },
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',

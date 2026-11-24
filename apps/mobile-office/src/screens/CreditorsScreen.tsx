@@ -179,6 +179,8 @@ export function CreditorsScreen() {
         keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => (
           <ListRow
+            icon="banknote"
+            tone={item.status === 'returned' ? 'green' : 'teal'}
             title={item.name}
             subtitle={`${fmtCreditorAmount(item.amount, item.currency)} · ${t('creditors.dueOn', { date: item.dueDate })}`}
             onPress={() => openEdit(item)}

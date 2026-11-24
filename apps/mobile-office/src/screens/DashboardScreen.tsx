@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react'
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
-import { useFocusEffect } from '@react-navigation/native'
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
+import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import { fmtUZS } from '@baraka/app-core'
 import { PULL_TABLE_ORDER } from '@baraka/sync-engine'
 import { useSyncSocket } from '@baraka/mobile-shell'
-import { Badge, Card, EmptyState, KpiTile, Row, SectionHeader, useTheme, Text } from '@baraka/mobile-ui'
+import { Badge, Card, Icon, IconTile, KpiTile, Row, SectionHeader, useTheme, Text } from '@baraka/mobile-ui'
 import { useTranslation } from '@baraka/mobile-i18n'
-import { spacing, type as typeScale } from '@baraka/ui-tokens'
+import { radius, spacing, type as typeScale } from '@baraka/ui-tokens'
 import { getServices } from '../platform/services'
 
 function today() {
@@ -14,6 +14,15 @@ function today() {
 }
 function daysAgo(n: number) {
   return new Date(Date.now() - n * 86400_000).toISOString().split('T')[0]
+}
+
+const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
+
+/** "24 noyabr, 2026" — Intl has no Uzbek month names on Hermes/Chrome. */
+function formatToday(lang: string): string {
+  const d = new Date()
+  if (lang === 'uz') return `${d.getDate()} ${UZ_MONTHS[d.getMonth()]}, ${d.getFullYear()}`
+  return d.toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 }
 
 function pctDelta(current: number, previous: number): number | null {
@@ -30,7 +39,8 @@ const PAY_I18N: Record<string, string> = {
 
 export function DashboardScreen() {
   const theme = useTheme()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const navigation = useNavigation()
   const { repos, engine } = getServices()
   const [refreshing, setRefreshing] = useState(false)
   const [summary, setSummary] = useState(() => repos.reports.dailySummary(today()))
@@ -66,6 +76,11 @@ export function DashboardScreen() {
   const revenueSpark = series.map((d) => d.revenue)
   const salesSpark = series.map((d) => d.salesCount)
   const yesterday = series[series.length - 2]
+  // Progress bars: today against the best day of the last two weeks.
+  const bestRevenue = Math.max(0, ...revenueSpark)
+  const bestSales = Math.max(0, ...salesSpark)
+  const avgSale = summary.salesCount ? summary.grossSales / summary.salesCount : 0
+  const dateLabel = formatToday(i18n.language)
 
   return (
     <ScrollView
@@ -73,33 +88,48 @@ export function DashboardScreen() {
       contentContainerStyle={styles.content}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={theme.primary} />}
     >
-      <SectionHeader title={t('dashboard.today')} />
+      <SectionHeader
+        title={t('dashboard.today')}
+        icon="calendar"
+        right={
+          <View style={[styles.dateChip, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <Icon name="calendar" size={14} color={theme.textMuted} />
+            <Text style={[typeScale.xs, { color: theme.textMuted, fontWeight: '600' }]} numberOfLines={1}>{dateLabel}</Text>
+          </View>
+        }
+      />
       <View style={styles.tiles}>
         <KpiTile
+          icon="cart"
+          tone="violet"
           label={t('dashboard.sales')}
           value={String(summary.salesCount)}
           deltaPct={pctDelta(summary.salesCount, yesterday?.salesCount ?? 0)}
           sparkline={salesSpark}
+          progress={bestSales ? summary.salesCount / bestSales : 0}
         />
         <KpiTile
+          icon="coins"
+          tone="green"
           label={t('dashboard.revenue')}
           value={fmtUZS(summary.grossSales)}
           deltaPct={pctDelta(summary.grossSales, yesterday?.revenue ?? 0)}
           sparkline={revenueSpark}
+          progress={bestRevenue ? summary.grossSales / bestRevenue : 0}
         />
       </View>
       <View style={[styles.tiles, styles.tilesGap]}>
-        <KpiTile label={t('dashboard.discounts')} value={fmtUZS(summary.discounts)} />
-        <KpiTile
-          label={t('dashboard.avgSale')}
-          value={summary.salesCount ? fmtUZS(summary.grossSales / summary.salesCount) : '—'}
-        />
+        <KpiTile icon="percent" tone="orange" label={t('dashboard.discounts')} value={fmtUZS(summary.discounts)} />
+        <KpiTile icon="history" tone="blue" label={t('dashboard.avgSale')} value={summary.salesCount ? fmtUZS(avgSale) : '—'} />
       </View>
 
-      <SectionHeader title={t('dashboard.byPaymentMethod')} />
+      <SectionHeader title={t('dashboard.byPaymentMethod')} icon="creditCard" tone="violet" />
       <Card>
         {summary.byMethod.length === 0 ? (
-          <Text style={[typeScale.sm, { color: theme.textFaint }]}>{t('dashboard.noSalesToday')}</Text>
+          <View style={styles.emptyLine}>
+            <Icon name="search" size={16} color={theme.textFaint} />
+            <Text style={[typeScale.sm, { color: theme.textFaint }]}>{t('dashboard.noSalesToday')}</Text>
+          </View>
         ) : (
           summary.byMethod.map((m) => (
             <Row
@@ -111,15 +141,21 @@ export function DashboardScreen() {
         )}
       </Card>
 
-      <SectionHeader title={t('dashboard.topProducts')} />
+      <SectionHeader title={t('dashboard.topProducts')} icon="users" tone="violet" />
       {top.length === 0 ? (
         <Card>
-          <EmptyState icon="barChart" title={t('dashboard.noSalesWeek')} />
+          <View style={styles.emptyBlock}>
+            <IconTile icon="cart" tone="violet" size="lg" />
+            <Text style={[typeScale.md, { color: theme.text, fontWeight: '700', textAlign: 'center' }]}>{t('dashboard.noSalesWeek')}</Text>
+          </View>
         </Card>
       ) : (
         <Card>
-          {top.map((p) => (
+          {top.map((p, i) => (
             <View key={p.productId} style={styles.topRow}>
+              <View style={[styles.rank, { backgroundColor: `${theme.primary}1f` }]}>
+                <Text style={[typeScale.xs, { color: theme.primary, fontWeight: '800' }]}>{i + 1}</Text>
+              </View>
               <View style={styles.topLeft}>
                 <Text style={[typeScale.md, { color: theme.text, fontWeight: '600' }]} numberOfLines={1}>
                   {p.name}
@@ -134,35 +170,64 @@ export function DashboardScreen() {
         </Card>
       )}
 
-      <SectionHeader title={t('dashboard.lowStock')} />
-      {low.length === 0 ? (
-        <Card>
+      <SectionHeader title={t('dashboard.lowStock')} icon="star" tone="violet" />
+      <Card>
+        {low.length === 0 ? (
           <View style={styles.stockedUp}>
             <Badge label={t('dashboard.allStockedUp')} tone="success" />
           </View>
-        </Card>
-      ) : (
-        <Card>
-          {low.map((p) => (
+        ) : (
+          low.map((p) => (
             <View key={p.productId} style={styles.topRow}>
+              <IconTile icon="package" tone={p.stock <= 0 ? 'red' : 'amber'} size="sm" />
               <Text style={[typeScale.md, styles.topLeft, { color: theme.text, fontWeight: '600' }]} numberOfLines={1}>
                 {p.name}
               </Text>
               <Badge label={t('dashboard.left', { count: p.stock })} tone={p.stock <= 0 ? 'danger' : 'warning'} />
             </View>
-          ))}
-        </Card>
-      )}
+          ))
+        )}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => navigation.navigate('Products' as never)}
+          style={({ pressed }) => [styles.allLink, { backgroundColor: `${theme.primary}1f`, opacity: pressed ? 0.8 : 1 }]}
+        >
+          <Icon name="package" size={20} color={theme.primary} />
+          <Text style={[typeScale.sm, { color: theme.primary, fontWeight: '700', flex: 1 }]}>{t('dashboard.allProducts')}</Text>
+          <Icon name="chevronRight" size={20} color={theme.primary} />
+        </Pressable>
+      </Card>
     </ScrollView>
   )
 }
 
 const styles = StyleSheet.create({
-  content: { padding: spacing.lg, paddingBottom: spacing.x4l, maxWidth: 720, width: '100%', alignSelf: 'center' },
+  content: { padding: spacing.lg, paddingTop: spacing.sm, paddingBottom: spacing.x4l, maxWidth: 720, width: '100%', alignSelf: 'center' },
   tiles: { flexDirection: 'row', gap: spacing.md },
   tilesGap: { marginTop: spacing.md },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xxs },
+  dateChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderWidth: 1,
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs + 1,
+  },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xs },
   topLeft: { flex: 1, minWidth: 0 },
   topValue: { flexShrink: 0, maxWidth: '50%' },
+  rank: { width: 26, height: 26, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   stockedUp: { alignItems: 'flex-start' },
+  emptyLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  emptyBlock: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg },
+  allLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    marginTop: spacing.xs,
+  },
 })

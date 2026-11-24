@@ -65,6 +65,8 @@ export function PurchasesScreen() {
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
           <ListRow
+            icon="truck"
+            tone={item.status === 'received' ? 'green' : 'amber'}
             title={item.referenceNumber ?? `#${item.id}`}
             subtitle={`${item.vendorName ?? t('purchases.noSupplier')} · ${String(item.createdAt).slice(0, 16).replace('T', ' ')}`}
             onPress={() => (item.status === 'pending' ? setReceiveTarget(item) : setViewTarget(item))}

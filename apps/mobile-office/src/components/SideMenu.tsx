@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Icon, IconButton, ListRow, useTheme, type IconName, Text } from '@baraka/mobile-ui'
+import { Icon, IconButton, IconTile, ListRow, useTheme, type IconName, Text } from '@baraka/mobile-ui'
 import { useTranslation } from '@baraka/mobile-i18n'
-import { motion, radius, spacing, type as typeScale } from '@baraka/ui-tokens'
+import { motion, radius, spacing, type as typeScale, type TileTone } from '@baraka/ui-tokens'
 import type { RootStackParamList } from '../navigation'
 
 type MenuScreen = keyof Omit<RootStackParamList, 'Tabs'>
@@ -14,16 +14,16 @@ export interface SideMenuProps {
   onNavigate: (screen: MenuScreen) => void
 }
 
-const ITEMS: Array<{ screen: MenuScreen; icon: IconName; titleKey: string; subtitleKey: string }> = [
-  { screen: 'Expenses', icon: 'receipt', titleKey: 'nav.expenses', subtitleKey: 'more.expensesSubtitle' },
-  { screen: 'Warehouse', icon: 'warehouse', titleKey: 'nav.warehouse', subtitleKey: 'more.warehouseSubtitle' },
-  { screen: 'Purchases', icon: 'truck', titleKey: 'nav.purchases', subtitleKey: 'more.purchasesSubtitle' },
-  { screen: 'Categories', icon: 'tags', titleKey: 'nav.categories', subtitleKey: 'more.categoriesSubtitle' },
-  { screen: 'Suppliers', icon: 'truck', titleKey: 'nav.suppliers', subtitleKey: 'more.suppliersSubtitle' },
-  { screen: 'Creditors', icon: 'banknote', titleKey: 'nav.creditors', subtitleKey: 'more.creditorsSubtitle' },
-  { screen: 'Employees', icon: 'users', titleKey: 'nav.employees', subtitleKey: 'more.employeesSubtitle' },
-  { screen: 'Journal', icon: 'history', titleKey: 'nav.journal', subtitleKey: 'more.journalSubtitle' },
-  { screen: 'Reports', icon: 'barChart', titleKey: 'nav.reports', subtitleKey: 'more.reportsSubtitle' },
+const ITEMS: Array<{ screen: MenuScreen; icon: IconName; tone: TileTone; titleKey: string; subtitleKey: string }> = [
+  { screen: 'Expenses', icon: 'wallet', tone: 'violet', titleKey: 'nav.expenses', subtitleKey: 'more.expensesSubtitle' },
+  { screen: 'Warehouse', icon: 'warehouse', tone: 'orange', titleKey: 'nav.warehouse', subtitleKey: 'more.warehouseSubtitle' },
+  { screen: 'Purchases', icon: 'truck', tone: 'green', titleKey: 'nav.purchases', subtitleKey: 'more.purchasesSubtitle' },
+  { screen: 'Categories', icon: 'tags', tone: 'blue', titleKey: 'nav.categories', subtitleKey: 'more.categoriesSubtitle' },
+  { screen: 'Suppliers', icon: 'truck', tone: 'amber', titleKey: 'nav.suppliers', subtitleKey: 'more.suppliersSubtitle' },
+  { screen: 'Creditors', icon: 'banknote', tone: 'teal', titleKey: 'nav.creditors', subtitleKey: 'more.creditorsSubtitle' },
+  { screen: 'Employees', icon: 'users', tone: 'pink', titleKey: 'nav.employees', subtitleKey: 'more.employeesSubtitle' },
+  { screen: 'Journal', icon: 'history', tone: 'blue', titleKey: 'nav.journal', subtitleKey: 'more.journalSubtitle' },
+  { screen: 'Reports', icon: 'barChart', tone: 'violet', titleKey: 'nav.reports', subtitleKey: 'more.reportsSubtitle' },
 ]
 
 /**
@@ -73,8 +73,9 @@ export function SideMenu({ visible, onClose, onNavigate }: SideMenuProps) {
         ]}
       >
         <View style={styles.header}>
-          <Text style={[typeScale.lg, { color: theme.text, fontWeight: '700', flex: 1 }]} numberOfLines={1}>{t('nav.moreMenu')}</Text>
-          <IconButton icon="x" size={20} accessibilityLabel={t('common.close')} onPress={onClose} />
+          <IconTile icon="layers" tone="violet" size="sm" />
+          <Text style={[typeScale.xl, { color: theme.text, fontWeight: '800', flex: 1 }]} numberOfLines={1}>{t('nav.moreMenu')}</Text>
+          <IconButton icon="chevronsLeft" size={20} variant="outline" accessibilityLabel={t('common.close')} onPress={onClose} />
         </View>
         <ScrollView contentContainerStyle={styles.list}>
           {ITEMS.map((item) => (
@@ -82,7 +83,8 @@ export function SideMenu({ visible, onClose, onNavigate }: SideMenuProps) {
               key={item.screen}
               title={t(item.titleKey)}
               subtitle={t(item.subtitleKey)}
-              left={<Icon name={item.icon} color={theme.primary} />}
+              icon={item.icon}
+              tone={item.tone}
               right={<Icon name="chevronRight" size={20} color={theme.textFaint} />}
               onPress={() => onNavigate(item.screen)}
             />
@@ -108,7 +110,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: spacing.sm,
+    gap: spacing.sm,
+    marginBottom: spacing.md,
     paddingHorizontal: spacing.xs,
   },
   list: { gap: spacing.sm, paddingBottom: spacing.lg },

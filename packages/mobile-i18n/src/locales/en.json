@@ -111,7 +111,8 @@
     "lowStock": "Low stock",
     "allStockedUp": "All stocked up",
     "sold": "{{count}} sold",
-    "left": "{{count}} left"
+    "left": "{{count}} left",
+    "allProducts": "All products"
   },
   "products": {
     "searchPlaceholder": "Search products…",
@@ -451,7 +452,10 @@
     "syncSignedInAgain": "Sync signed in again",
     "signInFailed": "Sign-in failed",
     "printer": "Receipt printer",
-    "printerSetup": "Printer setup"
+    "printerSetup": "Printer setup",
+    "appearance": "Appearance",
+    "themeLight": "Light",
+    "themeDark": "Dark"
   },
   "session": {
     "openRegister": "Open Register",

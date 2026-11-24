@@ -87,6 +87,8 @@ export function CategoriesScreen() {
         keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => (
           <ListRow
+            icon="tags"
+            tone="blue"
             title={item.name}
             subtitle={item.description || t('categories.productCount', { count: item.productCount })}
             onPress={() => {

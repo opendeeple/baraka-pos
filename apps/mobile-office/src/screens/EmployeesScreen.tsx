@@ -111,6 +111,8 @@ export function EmployeesScreen() {
         keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => (
           <ListRow
+            icon="user"
+            tone={item.isActive ? 'pink' : 'blue'}
             title={item.name}
             subtitle={item.email ?? item.phone ?? '—'}
             onPress={() => setDetailTarget(item)}
@@ -215,11 +217,11 @@ function EmployeeDetailSheet({
         {employee.phone && <Text style={[typeScale.sm, { color: theme.textMuted }]}>{employee.phone}</Text>}
 
         <View style={styles.statsRow}>
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { backgroundColor: theme.bg, borderColor: theme.border }]}>
             <Text style={[typeScale.xs, { color: theme.textFaint }]} numberOfLines={1}>{t('employees.monthlySalary')}</Text>
             <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[typeScale.md, { color: theme.text, fontWeight: '700' }]}>{employee.salary ? fmtUZS(employee.salary) : '—'}</Text>
           </View>
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { backgroundColor: theme.bg, borderColor: theme.border }]}>
             <Text style={[typeScale.xs, { color: theme.textFaint }]} numberOfLines={1}>{t('employees.hired')}</Text>
             <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[typeScale.md, { color: theme.text, fontWeight: '700' }]}>{employee.hireDate ?? '—'}</Text>
           </View>
@@ -335,7 +337,7 @@ const styles = StyleSheet.create({
   row2: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-end' },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   statsRow: { flexDirection: 'row', gap: spacing.sm },
-  statCard: { flex: 1, borderRadius: 8, padding: spacing.sm, backgroundColor: 'rgba(255,255,255,0.04)' },
+  statCard: { flex: 1, borderRadius: 10, borderWidth: 1, padding: spacing.sm },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
   rowItem: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',

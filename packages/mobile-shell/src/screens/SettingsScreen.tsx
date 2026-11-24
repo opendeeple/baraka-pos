@@ -15,6 +15,7 @@ import {
   toast,
   useTheme,
   Text,
+  useThemeMode,
 } from '@baraka/mobile-ui'
 import { LANGUAGES, setAppLanguage, useTranslation, type AppLanguage } from '@baraka/mobile-i18n'
 import { spacing, type as typeScale } from '@baraka/ui-tokens'
@@ -27,6 +28,7 @@ import { outboxCounts } from '../platform/maintenance'
 export function SettingsScreen({ extras }: { extras?: React.ReactNode }) {
   const theme = useTheme()
   const { t, i18n } = useTranslation()
+  const themeMode = useThemeMode()
   const { repos, engine } = getServices()
   const logoutStore = useAuthStore((s) => s.logout)
   const authUser = useAuthStore((s) => s.user)
@@ -133,6 +135,27 @@ export function SettingsScreen({ extras }: { extras?: React.ReactNode }) {
 
   return (
     <Screen scroll maxWidth={560}>
+      {/* Light/dark switch — only shown in apps that allow it (Office). */}
+      {themeMode.setMode ? (
+        <>
+          <SectionHeader title={t('settings.appearance')} />
+          <View style={styles.chipRow}>
+            <Chip
+              icon="sun"
+              label={t('settings.themeLight')}
+              selected={themeMode.mode === 'light'}
+              onPress={() => themeMode.setMode?.('light')}
+            />
+            <Chip
+              icon="moon"
+              label={t('settings.themeDark')}
+              selected={themeMode.mode === 'dark'}
+              onPress={() => themeMode.setMode?.('dark')}
+            />
+          </View>
+        </>
+      ) : null}
+
       <SectionHeader title={t('settings.language')} />
       <View style={styles.chipRow}>
         {LANGUAGES.map((l) => (

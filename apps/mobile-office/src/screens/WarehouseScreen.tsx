@@ -84,6 +84,8 @@ export function WarehouseScreen() {
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
           <ListRow
+            icon="package"
+            tone={item.shopQty + item.warehouseQty <= 0 ? 'red' : 'orange'}
             title={item.name}
             subtitle={t('warehouse.shopWarehouseQty', { shop: item.shopQty, warehouse: item.warehouseQty })}
             onPress={() => setActionsFor(item)}

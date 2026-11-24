@@ -35,6 +35,8 @@ export function SalesScreen() {
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
           <ListRow
+            icon={item.saleType === 'return' ? 'refund' : 'receipt'}
+            tone={item.saleType === 'return' ? 'orange' : 'green'}
             title={item.invoiceNumber}
             onPress={() => openSale(item.id)}
             subtitle={`${String(item.saleTime).slice(0, 16).replace('T', ' ')}${item.contactName ? ` · ${item.contactName}` : ''}`}

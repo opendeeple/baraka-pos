@@ -169,7 +169,7 @@ export function Sheet({
               }
             >
               <View style={styles.grabberHit} {...(expandable ? panResponder.panHandlers : {})}>
-                <View style={styles.grabber} />
+                <View style={[styles.grabber, { backgroundColor: theme.borderStrong }]} />
               </View>
               {title ? (
                 <View style={styles.header}>
@@ -225,7 +225,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 4,
     borderRadius: radius.full,
-    backgroundColor: 'rgba(255,255,255,0.25)',
   },
   header: {
     flexDirection: 'row',

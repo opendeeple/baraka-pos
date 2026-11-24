@@ -104,6 +104,8 @@ export function SuppliersScreen() {
         keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => (
           <ListRow
+            icon="truck"
+            tone={item.owed > 0 ? 'red' : 'amber'}
             title={item.name}
             subtitle={`${item.phone ?? '—'} · ${t('suppliers.ordersCount', { count: item.orders })}`}
             onPress={() => setDetailTarget(item)}
@@ -196,11 +198,11 @@ function SupplierDetailSheet({
     <Sheet visible onClose={onClose} title={supplier.name} scrollBody>
       <View style={styles.form}>
         <View style={styles.statsRow}>
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { backgroundColor: theme.bg, borderColor: theme.border }]}>
             <Text style={[typeScale.xs, { color: theme.textFaint }]} numberOfLines={1}>{t('suppliers.bought')}</Text>
             <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[typeScale.md, { color: theme.text, fontWeight: '700' }]}>{fmtUZS(supplier.bought)}</Text>
           </View>
-          <View style={styles.statCard}>
+          <View style={[styles.statCard, { backgroundColor: theme.bg, borderColor: theme.border }]}>
             <Text style={[typeScale.xs, { color: theme.textFaint }]} numberOfLines={1}>{t('suppliers.weOwe')}</Text>
             <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[typeScale.md, { color: supplier.owed > 0 ? theme.danger : theme.success, fontWeight: '700' }]}>
               {fmtUZS(supplier.owed)}
@@ -279,7 +281,7 @@ function SupplierPaySheet({
       }
     >
       <View style={styles.form}>
-        <View style={[styles.statCard, styles.fullWidthCard]}>
+        <View style={[styles.statCard, styles.fullWidthCard, { backgroundColor: theme.bg, borderColor: theme.border }]}>
           <Text style={[typeScale.xs, { color: theme.textFaint }]} numberOfLines={1}>{t('suppliers.weOwe')}</Text>
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[typeScale.lg, { color: theme.danger, fontWeight: '700' }]}>{fmtUZS(supplier.owed)}</Text>
         </View>
@@ -309,7 +311,7 @@ const styles = StyleSheet.create({
   list: { padding: spacing.md, gap: spacing.sm, flexGrow: 1 },
   form: { gap: spacing.sm, paddingBottom: spacing.sm },
   statsRow: { flexDirection: 'row', gap: spacing.sm },
-  statCard: { flex: 1, borderRadius: 8, padding: spacing.sm, backgroundColor: 'rgba(255,255,255,0.04)' },
+  statCard: { flex: 1, borderRadius: 10, borderWidth: 1, padding: spacing.sm },
   fullWidthCard: { flex: 0 },
   rowItem: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',

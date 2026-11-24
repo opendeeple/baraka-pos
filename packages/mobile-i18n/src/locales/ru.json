@@ -111,7 +111,8 @@
     "lowStock": "Мало на складе",
     "allStockedUp": "Всё в достатке",
     "sold": "продано {{count}}",
-    "left": "осталось {{count}}"
+    "left": "осталось {{count}}",
+    "allProducts": "Все товары"
   },
   "products": {
     "searchPlaceholder": "Поиск товаров…",
@@ -451,7 +452,10 @@
     "syncSignedInAgain": "Синхронизация: вход выполнен повторно",
     "signInFailed": "Не удалось войти",
     "printer": "Чековый принтер",
-    "printerSetup": "Настройка принтера"
+    "printerSetup": "Настройка принтера",
+    "appearance": "Оформление",
+    "themeLight": "Светлая",
+    "themeDark": "Тёмная"
   },
   "session": {
     "openRegister": "Открыть кассу",

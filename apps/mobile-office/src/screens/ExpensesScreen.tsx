@@ -147,6 +147,8 @@ export function ExpensesScreen() {
         ) : (
           expenses.map((e) => (
             <ListRow
+              icon={CATEGORY_ICON[e.category] ?? 'receipt'}
+              tone="violet"
               key={e.id}
               title={e.description || t(CATEGORY_I18N[e.category] ?? e.category)}
               subtitle={`${t(CATEGORY_I18N[e.category] ?? e.category)} · ${e.expenseDate} · ${t(PAYMENT_I18N[e.paymentMethod] ?? e.paymentMethod)}`}

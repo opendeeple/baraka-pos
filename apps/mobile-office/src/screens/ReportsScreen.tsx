@@ -164,11 +164,11 @@ export function ReportsScreen() {
 
       <Text style={[typeScale.lg, { color: theme.text, fontWeight: '700' }, styles.sectionTitle]}>{t('reports.lossesTitle')}</Text>
       <View style={styles.statsRow}>
-        <View style={styles.statCard}>
+        <View style={[styles.statCard, { backgroundColor: theme.bg, borderColor: theme.border }]}>
           <Text style={[typeScale.xs, { color: theme.textFaint }]} numberOfLines={1}>{t('reports.writeOffs')}</Text>
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[typeScale.md, { color: theme.danger, fontWeight: '700' }]}>{fmtUZS(writeoffTotal)}</Text>
         </View>
-        <View style={styles.statCard}>
+        <View style={[styles.statCard, { backgroundColor: theme.bg, borderColor: theme.border }]}>
           <Text style={[typeScale.xs, { color: theme.textFaint }]} numberOfLines={1}>{t('reports.stocktakeNet', { count: losses.stocktakeCount })}</Text>
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[typeScale.md, { color: losses.stocktakeSurplus - losses.stocktakeShortage >= 0 ? theme.success : theme.danger, fontWeight: '700' }]}>
             {fmtUZS(losses.stocktakeSurplus - losses.stocktakeShortage)}
@@ -200,6 +200,6 @@ const styles = StyleSheet.create({
   },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.xs },
   statsRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
-  statCard: { flex: 1, borderRadius: 8, padding: spacing.sm, backgroundColor: 'rgba(255,255,255,0.04)' },
+  statCard: { flex: 1, borderRadius: 10, borderWidth: 1, padding: spacing.sm },
   flex1: { flex: 1 },
 })

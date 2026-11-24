@@ -1,16 +1,29 @@
 import { type ReactNode } from 'react'
 import { Text } from './Text'
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
-import { opacity, radius, spacing, touch, type } from '@baraka/ui-tokens'
+import { opacity, radius, spacing, tileColors, touch, type, type Theme, type TileTone } from '@baraka/ui-tokens'
 import { useTheme } from '../theme/ThemeProvider'
 import { Icon, type IconName } from './Icon'
+import { IconTile } from './IconTile'
+
+/** Soft card shadow in light themes; nothing in dark ones (POS unchanged). */
+export function elevation(theme: Theme): ViewStyle {
+  if (theme.scheme !== 'light') return {}
+  return {
+    shadowColor: '#2f2b6e',
+    shadowOpacity: 0.07,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
+  }
+}
 
 /* ---------------------------------------------------------------- Card */
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const theme = useTheme()
   return (
-    <View style={[cardStyles.base, { backgroundColor: theme.surfaceRaised, borderColor: theme.border }, style]}>
+    <View style={[cardStyles.base, { backgroundColor: theme.surfaceRaised, borderColor: theme.border }, elevation(theme), style]}>
       {children}
     </View>
   )
@@ -26,6 +39,9 @@ export interface ListRowProps {
   title: string
   subtitle?: string
   left?: ReactNode
+  /** Icon tile on the left (ignored when `left` is given). */
+  icon?: IconName
+  tone?: TileTone
   right?: ReactNode
   /** Extra line under the subtitle (badges, amounts) — keeps the right
    * slot narrow so the title isn't squeezed to nothing. */
@@ -34,11 +50,11 @@ export interface ListRowProps {
   testID?: string
 }
 
-export function ListRow({ title, subtitle, left, right, meta, onPress, testID }: ListRowProps) {
+export function ListRow({ title, subtitle, left, icon, tone, right, meta, onPress, testID }: ListRowProps) {
   const theme = useTheme()
   const body = (
     <>
-      {left}
+      {left ?? (icon ? <IconTile icon={icon} tone={tone} size="sm" /> : null)}
       <View style={rowStyles.mid}>
         <Text style={[type.md, { color: theme.text, fontWeight: '600' }]} numberOfLines={1}>{title}</Text>
         {subtitle ? (
@@ -49,7 +65,7 @@ export function ListRow({ title, subtitle, left, right, meta, onPress, testID }:
       {right ? <View style={rowStyles.right}>{right}</View> : null}
     </>
   )
-  const frame = [rowStyles.base, { backgroundColor: theme.surfaceRaised, borderColor: theme.border }]
+  const frame = [rowStyles.base, { backgroundColor: theme.surfaceRaised, borderColor: theme.border }, elevation(theme)]
   if (!onPress) return <View style={frame}>{body}</View>
   return (
     <Pressable
@@ -223,8 +239,32 @@ const badgeStyles = StyleSheet.create({
 
 /* ------------------------------------------------------- SectionHeader */
 
-export function SectionHeader({ title, right }: { title: string; right?: ReactNode }) {
+export function SectionHeader({
+  title,
+  right,
+  icon,
+  tone = 'violet',
+}: {
+  title: string
+  right?: ReactNode
+  /** With an icon the header reads as a bold sentence-case title (redesign). */
+  icon?: IconName
+  tone?: TileTone
+}) {
   const theme = useTheme()
+  if (icon) {
+    return (
+      <View style={sectionStyles.base}>
+        <View style={sectionStyles.iconTitle}>
+          <Icon name={icon} size={20} color={tileColors(theme, tone).fg} />
+          <Text style={[type.lg, { color: theme.text, fontWeight: '700', flexShrink: 1 }]} numberOfLines={1}>
+            {title}
+          </Text>
+        </View>
+        {right}
+      </View>
+    )
+  }
   return (
     <View style={sectionStyles.base}>
       <Text style={[type.xs, sectionStyles.title, { color: theme.textMuted }]} numberOfLines={1}>
@@ -245,6 +285,7 @@ const sectionStyles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   title: { fontWeight: '700', letterSpacing: 1, flex: 1 },
+  iconTitle: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flex: 1 },
 })
 
 /* ---------------------------------------------------------- EmptyState */

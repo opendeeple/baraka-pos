@@ -1,6 +1,6 @@
 // @baraka/mobile-ui — the shared RN design system for BarakaPOS Android apps.
 // Every component reads colors via useTheme() and scales from @baraka/ui-tokens.
-export { ThemeProvider, useTheme } from './theme/ThemeProvider'
+export { ThemeProvider, useTheme, useThemeMode, type ThemeMode } from './theme/ThemeProvider'
 export { Icon, type IconName, type IconProps } from './components/Icon'
 export { Button, type ButtonProps } from './components/Button'
 export { IconButton, type IconButtonProps } from './components/IconButton'
@@ -14,6 +14,7 @@ export {
   Badge,
   SectionHeader,
   EmptyState,
+  elevation,
   type ListRowProps,
   type BadgeTone,
 } from './components/basics'
@@ -31,3 +32,4 @@ export { BarcodeScannerModal, type BarcodeScannerModalProps } from './components
 export { SaleDetailSheet, type SaleDetailData, type SaleDetailSheetProps } from './components/SaleDetailSheet'
 export { Text, MAX_FONT_SCALE } from './components/Text'
 export { Select, type SelectOption, type SelectProps } from './components/Select'
+export { IconTile } from './components/IconTile'

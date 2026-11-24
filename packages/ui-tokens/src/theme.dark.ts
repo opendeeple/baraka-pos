@@ -39,8 +39,40 @@ export const darkTheme = {
   info: palette.blue[500],
 
   focusRing: palette.orange[500],
+
+  // --- Added for the Office redesign; values here keep the legacy dark look.
+  /** 'dark' | 'light' — drives the status bar and navigation theme. */
+  scheme: 'dark',
+  /** Card shadow colour (cards are flat in dark themes). */
+  shadow: 'transparent',
+  /** Icon tiles: coloured glyph on a soft tint of the same hue. */
+  tileViolet: palette.tile.violet[0],
+  tileVioletBg: `${palette.tile.violet[0]}2e`,
+  tileGreen: palette.tile.green[0],
+  tileGreenBg: `${palette.tile.green[0]}2e`,
+  tileOrange: palette.tile.orange[0],
+  tileOrangeBg: `${palette.tile.orange[0]}2e`,
+  tileBlue: palette.tile.blue[0],
+  tileBlueBg: `${palette.tile.blue[0]}2e`,
+  tileRed: palette.tile.red[0],
+  tileRedBg: `${palette.tile.red[0]}2e`,
+  tileTeal: palette.tile.teal[0],
+  tileTealBg: `${palette.tile.teal[0]}2e`,
+  tileAmber: palette.tile.amber[0],
+  tileAmberBg: `${palette.tile.amber[0]}2e`,
+  tilePink: palette.tile.pink[0],
+  tilePinkBg: `${palette.tile.pink[0]}2e`,
 } as const
 
 export type Theme = { [K in keyof typeof darkTheme]: string }
 
 export const themes: { dark: Theme } = { dark: darkTheme }
+
+/** Icon-tile hues available in every theme (see tile* keys). */
+export type TileTone = 'violet' | 'green' | 'orange' | 'blue' | 'red' | 'teal' | 'amber' | 'pink'
+
+/** Foreground + background colours of an icon tile in this theme. */
+export function tileColors(theme: Theme, tone: TileTone): { fg: string; bg: string } {
+  const key = `tile${tone[0].toUpperCase()}${tone.slice(1)}` as keyof Theme
+  return { fg: theme[key], bg: theme[`${key}Bg` as keyof Theme] }
+}

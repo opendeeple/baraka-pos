@@ -111,6 +111,8 @@ export function CustomersScreen() {
         keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => (
           <ListRow
+            icon="user"
+            tone={item.balance > 0 ? 'red' : 'blue'}
             title={item.name}
             subtitle={item.phone ?? '—'}
             onPress={() => {
