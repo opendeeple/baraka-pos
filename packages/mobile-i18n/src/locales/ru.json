@@ -32,7 +32,9 @@
     "delete": "Удалить",
     "tryDifferentSearch": "Попробуйте другой запрос",
     "wrongPin": "Неверный PIN",
-    "ownerPinTitle": "PIN владельца"
+    "ownerPinTitle": "PIN владельца",
+    "nothingFound": "Ничего не найдено",
+    "choose": "Выберите"
   },
   "nav": {
     "payment": "Оплата",
@@ -293,7 +295,8 @@
     "markReceived": "Отметить как полученный",
     "close": "Закрыть",
     "createOrderShort": "Создать заказ",
-    "orderTotal": "Итого"
+    "orderTotal": "Итого",
+    "productList": "Товары"
   },
   "journal": {
     "groupAll": "Все",
@@ -329,7 +332,9 @@
     "actionSettingsChange": "Настройка изменена",
     "actionDebtReminder": "Отправлено напоминание о долге",
     "actionDrawerOpen": "Денежный ящик открыт",
-    "actionDiscount": "Предоставлена скидка"
+    "actionDiscount": "Предоставлена скидка",
+    "section": "Раздел",
+    "period": "Период"
   },
   "reports": {
     "days7": "7 дней",

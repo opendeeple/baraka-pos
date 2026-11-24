@@ -60,7 +60,7 @@ export function CreditorsScreen() {
   const { repos } = getServices()
   const { user } = useAuthStore()
   const [search, setSearch] = useState('')
-  const [status, setStatus] = useState<CreditorStatus | 'all'>('open')
+  const [status, setStatus] = useState<CreditorStatus | 'all'>('all')
   const [rows, setRows] = useState<CreditorRow[]>([])
   const [showForm, setShowForm] = useState(false)
   const [editId, setEditId] = useState<number | null>(null)
@@ -156,9 +156,9 @@ export function CreditorsScreen() {
       </View>
 
       <View style={styles.chipRow}>
+        <Chip label={t('creditors.filterAll')} selected={status === 'all'} onPress={() => setStatus('all')} />
         <Chip label={t('creditors.filterOpen')} selected={status === 'open'} onPress={() => setStatus('open')} />
         <Chip label={t('creditors.filterReturned')} selected={status === 'returned'} onPress={() => setStatus('returned')} />
-        <Chip label={t('creditors.filterAll')} selected={status === 'all'} onPress={() => setStatus('all')} />
       </View>
 
       {(totalUzs > 0 || totalUsd > 0) && (

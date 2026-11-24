@@ -30,3 +30,4 @@ export { PinConfirmModal, type PinConfirmModalProps } from './components/PinConf
 export { BarcodeScannerModal, type BarcodeScannerModalProps } from './components/BarcodeScannerModal'
 export { SaleDetailSheet, type SaleDetailData, type SaleDetailSheetProps } from './components/SaleDetailSheet'
 export { Text, MAX_FONT_SCALE } from './components/Text'
+export { Select, type SelectOption, type SelectProps } from './components/Select'

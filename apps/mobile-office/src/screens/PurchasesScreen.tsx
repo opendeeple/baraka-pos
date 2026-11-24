@@ -125,13 +125,13 @@ function NewOrderSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (
   const { t } = useTranslation()
   const { repos } = getServices()
   const [search, setSearch] = useState('')
-  const [results, setResults] = useState<ProductListItem[]>([])
+  const [results, setResults] = useState<ProductListItem[]>(() => repos.products.list({ limit: 60 }))
   const [cart, setCart] = useState<CartLine[]>([])
   const [qtyTarget, setQtyTarget] = useState<ProductListItem | null>(null)
 
   function runSearch(v: string) {
     setSearch(v)
-    setResults(v.trim() ? repos.products.list({ search: v, limit: 20 }) : [])
+    setResults(repos.products.list({ search: v.trim() || undefined, limit: 60 }))
   }
 
   const total = cart.reduce((s, l) => s + l.qty * l.unitCost, 0)
@@ -161,32 +161,12 @@ function NewOrderSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (
         </View>
       }
     >
-      <Input
-        value={search}
-        onChangeText={runSearch}
-        placeholder={t('purchases.searchToAdd')}
-        left={<Icon name="search" size={16} color={theme.textFaint} />}
-        returnKeyType="search"
-      />
-      {results.length > 0 && (
-        <View style={styles.searchResults}>
-          {results.map((item) => (
-            <ListRow
-              key={item.id}
-              title={item.name}
-              subtitle={t('purchases.costStock', { cost: fmtUZS(item.cost), stock: item.stock })}
-              onPress={() => item.batchId && setQtyTarget(item)}
-            />
-          ))}
-        </View>
-      )}
-
-      <View style={styles.cartSection}>
-        <Text style={[typeScale.sm, { color: theme.textMuted, fontWeight: '600' }]}>{t('purchases.orderLines')}</Text>
-        {cart.length === 0 ? (
-          <Text style={[typeScale.sm, { color: theme.textFaint }]}>{t('purchases.searchAndTap')}</Text>
-        ) : (
-          cart.map((l) => (
+      {/* Order lines first (once there are any), then the catalogue: the
+          product list is always there to tap — search only narrows it. */}
+      {cart.length > 0 && (
+        <View style={styles.cartSection}>
+          <Text style={[typeScale.sm, { color: theme.textMuted, fontWeight: '600' }]}>{t('purchases.orderLines')}</Text>
+          {cart.map((l) => (
             <View key={l.productId} style={[styles.cartRow, { borderColor: theme.border }]}>
               <View style={styles.flex1}>
                 <Text style={[typeScale.sm, { color: theme.text, fontWeight: '600' }]} numberOfLines={2}>{l.name}</Text>
@@ -201,8 +181,38 @@ function NewOrderSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (
                 onPress={() => setCart((prev) => prev.filter((c) => c.productId !== l.productId))}
               />
             </View>
-          ))
-        )}
+          ))}
+        </View>
+      )}
+
+      <View style={styles.cartSection}>
+        <Text style={[typeScale.sm, { color: theme.textMuted, fontWeight: '600' }]}>{t('purchases.productList')}</Text>
+        <Input
+          value={search}
+          onChangeText={runSearch}
+          placeholder={t('purchases.searchToAdd')}
+          left={<Icon name="search" size={16} color={theme.textFaint} />}
+          returnKeyType="search"
+        />
+        <View style={styles.searchResults}>
+          {results.map((item) => {
+            const inCart = cart.some((l) => l.productId === item.id)
+            return (
+              <ListRow
+                key={item.id}
+                title={item.name}
+                subtitle={t('purchases.costStock', { cost: fmtUZS(item.cost), stock: item.stock })}
+                onPress={() => item.batchId && setQtyTarget(item)}
+                right={<Icon name={inCart ? 'check' : 'plus'} size={20} color={inCart ? theme.success : theme.primary} />}
+              />
+            )
+          })}
+          {results.length === 0 && (
+            <Text style={[typeScale.sm, { color: theme.textFaint, textAlign: 'center', paddingVertical: spacing.md }]}>
+              {t('common.nothingFound')}
+            </Text>
+          )}
+        </View>
       </View>
 
       {qtyTarget && (
@@ -217,8 +227,7 @@ function NewOrderSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (
               { productId: qtyTarget.id, batchId, name: qtyTarget.name, qty, unitCost },
             ])
             setQtyTarget(null)
-            setSearch('')
-            setResults([])
+            runSearch('')
           }}
         />
       )}

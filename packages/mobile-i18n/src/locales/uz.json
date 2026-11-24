@@ -32,7 +32,9 @@
     "delete": "O'chirish",
     "tryDifferentSearch": "Boshqa so'z bilan qidiring",
     "wrongPin": "PIN xato",
-    "ownerPinTitle": "Egasi PIN-kodi"
+    "ownerPinTitle": "Egasi PIN-kodi",
+    "nothingFound": "Hech narsa topilmadi",
+    "choose": "Tanlang"
   },
   "nav": {
     "payment": "To'lov",
@@ -293,7 +295,8 @@
     "markReceived": "Qabul qilindi deb belgilash",
     "close": "Yopish",
     "createOrderShort": "Buyurtma yaratish",
-    "orderTotal": "Jami"
+    "orderTotal": "Jami",
+    "productList": "Mahsulotlar"
   },
   "journal": {
     "groupAll": "Hammasi",
@@ -329,7 +332,9 @@
     "actionSettingsChange": "Sozlama o'zgardi",
     "actionDebtReminder": "Qarz eslatmasi yuborildi",
     "actionDrawerOpen": "Kassa qutisi ochildi",
-    "actionDiscount": "Chegirma berildi"
+    "actionDiscount": "Chegirma berildi",
+    "section": "Bo'lim",
+    "period": "Davr"
   },
   "reports": {
     "days7": "7 kun",

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { FlatList, ScrollView, StyleSheet, Switch, View } from 'react-native'
+import { useCallback, useEffect, useState } from 'react'
+import { FlatList, StyleSheet, Switch, View } from 'react-native'
 import { useFocusEffect } from '@react-navigation/native'
 import { fmtUZS } from '@baraka/app-core'
 import type { CategoryItem, ProductListItem } from '@baraka/data'
@@ -7,7 +7,6 @@ import {
   BarcodeScannerModal,
   Badge,
   Button,
-  Chip,
   EmptyState,
   Icon,
   IconButton,
@@ -18,6 +17,7 @@ import {
   toast,
   useTheme,
   Text,
+  Select,
 } from '@baraka/mobile-ui'
 import { useTranslation } from '@baraka/mobile-i18n'
 import { radius, spacing, type as typeScale } from '@baraka/ui-tokens'
@@ -52,7 +52,6 @@ export function ProductsScreen() {
   // or start a new one pre-filled with it) vs 'fill' (the form's own Barcode
   // field — scan a physical label straight into it instead of typing it).
   const [scanMode, setScanMode] = useState<'lookup' | 'fill' | null>(null)
-  const [categorySearch, setCategorySearch] = useState('')
 
   const load = useCallback(() => {
     setProducts(repos.products.list({ search: search || undefined, limit: 300 }))
@@ -67,15 +66,10 @@ export function ProductsScreen() {
     return () => clearTimeout(id)
   }, [load])
 
-  const filteredCategories = useMemo(() => {
-    const q = categorySearch.trim().toLowerCase()
-    return q ? categories.filter((c) => c.name.toLowerCase().includes(q)) : categories
-  }, [categories, categorySearch])
 
   function openCreate() {
     setEditId(null)
     setForm(EMPTY_FORM)
-    setCategorySearch('')
     setShowForm(true)
   }
 
@@ -90,7 +84,6 @@ export function ProductsScreen() {
       isStockManaged: p.isStockManaged,
       categoryId: p.categoryId,
     })
-    setCategorySearch('')
     setShowForm(true)
   }
 
@@ -229,28 +222,17 @@ export function ProductsScreen() {
             }
           />
           <Input label={t('products.sku')} value={form.sku} onChangeText={(v) => set('sku', v)} />
-          <Text style={[typeScale.sm, { color: theme.textMuted, fontWeight: '600' }]}>{t('products.category')}</Text>
-          {categories.length > 6 && (
-            <Input
-              value={categorySearch}
-              onChangeText={setCategorySearch}
-              placeholder={t('categories.searchPlaceholder')}
-              left={<Icon name="search" size={16} color={theme.textFaint} />}
-            />
-          )}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-            {!categorySearch.trim() && (
-              <Chip label={t('products.none')} selected={form.categoryId === null} onPress={() => setForm((p) => ({ ...p, categoryId: null }))} />
-            )}
-            {filteredCategories.map((c) => (
-              <Chip
-                key={c.id}
-                label={c.name}
-                selected={form.categoryId === c.id}
-                onPress={() => setForm((p) => ({ ...p, categoryId: c.id }))}
-              />
-            ))}
-          </ScrollView>
+          {/* One field: the picker has its own search once the list is long
+              (it used to be a separate search box above a row of chips). */}
+          <Select
+            label={t('products.category')}
+            value={form.categoryId}
+            onChange={(v) => setForm((p) => ({ ...p, categoryId: v }))}
+            options={[
+              { value: null, label: t('products.none') },
+              ...categories.map((c) => ({ value: c.id as number | null, label: c.name, icon: 'tags' as const })),
+            ]}
+          />
           <View style={[styles.switchRow, { borderColor: theme.border, backgroundColor: theme.surfaceRaised }]}>
             <Text style={[typeScale.md, styles.flex1, { color: theme.text, fontWeight: '600' }]}>{t('products.trackStock')}</Text>
             <Switch

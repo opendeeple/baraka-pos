@@ -5,7 +5,6 @@ import { fmtUZS } from '@baraka/app-core'
 import type { ExpenseItem } from '@baraka/data'
 import {
   Button,
-  Chip,
   EmptyState,
   Input,
   ListRow,
@@ -15,6 +14,8 @@ import {
   toast,
   useTheme,
   Text,
+  Select,
+  type IconName,
 } from '@baraka/mobile-ui'
 import { useTranslation } from '@baraka/mobile-i18n'
 import { spacing, type as typeScale } from '@baraka/ui-tokens'
@@ -32,7 +33,24 @@ const CATEGORY_I18N: Record<string, string> = {
   Owner: 'expenses.categoryOwner',
   Other: 'expenses.categoryOther',
 }
+const CATEGORY_ICON: Record<string, IconName> = {
+  Rent: 'store',
+  Utilities: 'refresh',
+  Salaries: 'users',
+  Transport: 'truck',
+  Supplies: 'package',
+  Repairs: 'settings',
+  Owner: 'user',
+  Other: 'more',
+}
+
 const PAYMENT_METHODS = ['Cash', 'Card', 'Bank Transfer', 'Mobile Money']
+const PAYMENT_ICON: Record<string, IconName> = {
+  Cash: 'banknote',
+  Card: 'creditCard',
+  'Bank Transfer': 'send',
+  'Mobile Money': 'wallet',
+}
 const PAYMENT_I18N: Record<string, string> = {
   Cash: 'expenses.paymentCash',
   Card: 'expenses.paymentCard',
@@ -150,12 +168,12 @@ export function ExpensesScreen() {
         }
       >
         <View style={styles.form}>
-          <Text style={[typeScale.sm, { color: theme.textMuted, fontWeight: '600' }]}>{t('expenses.category')}</Text>
-          <View style={styles.chipRow}>
-            {CATEGORIES.map((c) => (
-              <Chip key={c} label={t(CATEGORY_I18N[c])} selected={form.category === c} onPress={() => set('category', c)} />
-            ))}
-          </View>
+          <Select
+            label={t('expenses.category')}
+            value={form.category}
+            onChange={(v) => set('category', v)}
+            options={CATEGORIES.map((c) => ({ value: c, label: t(CATEGORY_I18N[c]), icon: CATEGORY_ICON[c] }))}
+          />
           <Input label={t('common.description')} value={form.description} onChangeText={(v) => set('description', v)} />
           <Input
             label={t('expenses.amount')}
@@ -163,12 +181,12 @@ export function ExpensesScreen() {
             onChangeText={(v) => set('amount', v)}
             keyboardType="numeric"
           />
-          <Text style={[typeScale.sm, { color: theme.textMuted, fontWeight: '600' }]}>{t('expenses.paidBy')}</Text>
-          <View style={styles.chipRow}>
-            {PAYMENT_METHODS.map((m) => (
-              <Chip key={m} label={t(PAYMENT_I18N[m])} selected={form.paymentMethod === m} onPress={() => set('paymentMethod', m)} />
-            ))}
-          </View>
+          <Select
+            label={t('expenses.paidBy')}
+            value={form.paymentMethod}
+            onChange={(v) => set('paymentMethod', v)}
+            options={PAYMENT_METHODS.map((m) => ({ value: m, label: t(PAYMENT_I18N[m]), icon: PAYMENT_ICON[m] }))}
+          />
           <Input label={t('expenses.referenceOptional')} value={form.reference} onChangeText={(v) => set('reference', v)} />
         </View>
       </Sheet>

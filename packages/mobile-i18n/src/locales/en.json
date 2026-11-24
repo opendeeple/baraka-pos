@@ -32,7 +32,9 @@
     "delete": "Delete",
     "tryDifferentSearch": "Try a different search",
     "wrongPin": "Wrong PIN",
-    "ownerPinTitle": "Owner PIN"
+    "ownerPinTitle": "Owner PIN",
+    "nothingFound": "Nothing found",
+    "choose": "Choose"
   },
   "nav": {
     "payment": "Payment",
@@ -293,7 +295,8 @@
     "markReceived": "Mark received",
     "close": "Close",
     "createOrderShort": "Create order",
-    "orderTotal": "Total"
+    "orderTotal": "Total",
+    "productList": "Products"
   },
   "journal": {
     "groupAll": "All",
@@ -329,7 +332,9 @@
     "actionSettingsChange": "Setting changed",
     "actionDebtReminder": "Debt reminder sent",
     "actionDrawerOpen": "Cash drawer opened",
-    "actionDiscount": "Discount given"
+    "actionDiscount": "Discount given",
+    "section": "Section",
+    "period": "Period"
   },
   "reports": {
     "days7": "7 days",

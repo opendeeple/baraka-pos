@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
-import { FlatList, ScrollView, StyleSheet, View } from 'react-native'
+import { FlatList, StyleSheet, View } from 'react-native'
 import { useFocusEffect } from '@react-navigation/native'
 import { JOURNAL_ATTENTION, type JournalEntry, type JournalGroup } from '@baraka/data'
-import { Chip, EmptyState, Input, ListRow, Screen, useTheme, Text } from '@baraka/mobile-ui'
+import { EmptyState, Input, ListRow, Screen, Select, useTheme, type IconName, Text } from '@baraka/mobile-ui'
 import { useTranslation } from '@baraka/mobile-i18n'
 import { spacing, type as typeScale } from '@baraka/ui-tokens'
 import { getServices } from '../platform/services'
@@ -11,6 +11,10 @@ const GROUPS: JournalGroup[] = ['all', 'sales', 'stock', 'money', 'products', 's
 const GROUP_I18N: Record<JournalGroup, string> = {
   all: 'journal.groupAll', sales: 'journal.groupSales', stock: 'journal.groupStock',
   money: 'journal.groupMoney', products: 'journal.groupProducts', system: 'journal.groupSystem',
+}
+const GROUP_ICON: Record<JournalGroup, IconName> = {
+  all: 'history', sales: 'sales', stock: 'warehouse',
+  money: 'banknote', products: 'package', system: 'settings',
 }
 const PERIODS: Array<{ i18nKey: string; value: number | 'all' }> = [
   { i18nKey: 'journal.today', value: 1 },
@@ -122,16 +126,22 @@ export function JournalScreen() {
   return (
     <Screen padded={false}>
       <View style={styles.filterArea}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chipRow}>
-          {GROUPS.map((g) => (
-            <Chip key={g} label={t(GROUP_I18N[g])} selected={group === g} onPress={() => setGroup(g)} />
-          ))}
-        </ScrollView>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chipRow}>
-          {PERIODS.map((p) => (
-            <Chip key={String(p.value)} label={t(p.i18nKey)} selected={period === p.value} onPress={() => setPeriod(p.value)} />
-          ))}
-        </ScrollView>
+        <View style={styles.selectRow}>
+          <Select
+            label={t('journal.section')}
+            value={group}
+            onChange={setGroup}
+            options={GROUPS.map((g) => ({ value: g, label: t(GROUP_I18N[g]), icon: GROUP_ICON[g] }))}
+            containerStyle={styles.flex1}
+          />
+          <Select
+            label={t('journal.period')}
+            value={period}
+            onChange={setPeriod}
+            options={PERIODS.map((p) => ({ value: p.value, label: t(p.i18nKey) }))}
+            containerStyle={styles.flex1}
+          />
+        </View>
         <Input
           value={search}
           onChangeText={setSearch}
@@ -166,7 +176,7 @@ export function JournalScreen() {
 
 const styles = StyleSheet.create({
   filterArea: { padding: spacing.md, gap: spacing.sm },
-  chipRow: { flexDirection: 'row', gap: spacing.xs, paddingRight: spacing.lg },
-  chipScroll: { flexGrow: 0, flexShrink: 0 },
+  selectRow: { flexDirection: 'row', gap: spacing.sm },
+  flex1: { flex: 1 },
   list: { paddingHorizontal: spacing.md, paddingBottom: spacing.md, gap: spacing.sm },
 })
