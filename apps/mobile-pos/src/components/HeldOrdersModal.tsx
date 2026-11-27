@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { FlatList, StyleSheet, View } from 'react-native'
 import { fmtUZS } from '@baraka/app-core'
 import type { HeldCart } from '@baraka/data'
-import { Button, Dialog, EmptyState, IconButton, Sheet, useTheme, Text } from '@baraka/mobile-ui'
+import { Button, Dialog, EmptyState, IconButton, Sheet, useTheme, Text, IconTile } from '@baraka/mobile-ui'
 import { useTranslation } from '@baraka/mobile-i18n'
 import { spacing, type as typeScale } from '@baraka/ui-tokens'
 import { getServices } from '../platform/services'
@@ -50,6 +50,7 @@ export function HeldOrdersModal({ onClose }: Props) {
           return (
             <View style={[styles.card, { borderColor: theme.border, backgroundColor: theme.surfaceRaised }]}>
               <View style={styles.cardHeader}>
+                <IconTile icon="pause" tone="amber" size="sm" />
                 <View style={styles.flex1}>
                   <Text style={[typeScale.md, { color: theme.text, fontWeight: '700' }]}>
                     {cart.label || t('pos.heldDefaultLabel')}

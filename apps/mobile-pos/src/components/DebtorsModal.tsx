@@ -92,7 +92,8 @@ export function DebtorsModal({ onClose }: Props) {
             <ListRow
               title={item.name}
               subtitle={item.phone ?? '—'}
-              left={<Icon name="user" color={theme.warning} />}
+              icon="user"
+              tone={item.balance > 0 ? 'orange' : 'teal'}
               right={<Badge label={fmtUZS(item.balance)} tone={item.balance > 0 ? 'warning' : 'neutral'} />}
               onPress={() => setSelected(item)}
             />

@@ -60,6 +60,8 @@ export function CustomerPickerModal({ visible, onClose, onSelect }: Props) {
         keyboardShouldPersistTaps="handled"
         renderItem={({ item }) => (
           <ListRow
+            icon="user"
+            tone={item.balance > 0 ? 'red' : 'blue'}
             title={item.name}
             subtitle={item.phone ?? '—'}
             onPress={() => onSelect(item)}

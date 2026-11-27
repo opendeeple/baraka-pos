@@ -3,9 +3,9 @@ import { FlatList, Image, ScrollView, StyleSheet, View } from 'react-native'
 import { Pressable } from 'react-native'
 import { fmtUZS } from '@baraka/app-core'
 import type { CategoryItem, ProductListItem } from '@baraka/data'
-import { Badge, Chip, EmptyState, Icon, useTheme, Text } from '@baraka/mobile-ui'
+import { Badge, Chip, EmptyState, Icon, elevation, useTheme, Text } from '@baraka/mobile-ui'
 import { useTranslation } from '@baraka/mobile-i18n'
-import { opacity, radius, spacing, type as typeScale } from '@baraka/ui-tokens'
+import { opacity, radius, spacing, tileColors, type as typeScale } from '@baraka/ui-tokens'
 
 interface ProductGridProps {
   products: ProductListItem[]
@@ -40,14 +40,16 @@ const ProductTile = memo(function ProductTile({
       style={({ pressed }) => [
         styles.tile,
         { backgroundColor: theme.surfaceRaised, borderColor: theme.border },
+        elevation(theme),
+        out && { opacity: 0.72 },
         pressed && { opacity: opacity.pressed, transform: [{ scale: 0.98 }] },
       ]}
     >
-      <View style={[styles.thumb, { backgroundColor: theme.surface }]}>
+      <View style={[styles.thumb, { backgroundColor: tileColors(theme, out ? 'red' : 'violet').bg }]}>
         {item.imageUrl ? (
           <Image source={{ uri: item.imageUrl }} style={styles.thumbImg} resizeMode="cover" />
         ) : (
-          <Icon name="package" size={24} color={theme.textFaint} />
+          <Icon name="package" size={28} color={tileColors(theme, out ? 'red' : 'violet').fg} />
         )}
       </View>
       <Text style={[typeScale.sm, styles.name, { color: theme.text, fontWeight: '600' }]} numberOfLines={2}>
@@ -122,19 +124,19 @@ const styles = StyleSheet.create({
   listInner: { gap: spacing.sm, paddingBottom: 96, flexGrow: 1 },
   tile: {
     flex: 1,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    padding: spacing.md,
-    minHeight: 160,
+    padding: spacing.sm,
+    minHeight: 170,
     justifyContent: 'space-between',
     gap: spacing.xs,
   },
   spacer: { flex: 1 },
-  name: { minHeight: 36 },
+  name: { minHeight: 36, paddingHorizontal: 2 },
   thumb: {
     width: '100%',
-    height: 64,
-    borderRadius: radius.sm,
+    height: 72,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',

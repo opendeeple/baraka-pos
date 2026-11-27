@@ -3,7 +3,7 @@ import { FlatList, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { fmtUZS } from '@baraka/app-core'
 import { Button, EmptyState, IconButton, toast, useTheme, Text } from '@baraka/mobile-ui'
 import { useTranslation } from '@baraka/mobile-i18n'
-import { radius, spacing, touch, type as typeScale } from '@baraka/ui-tokens'
+import { radius, spacing, tileColors, touch, type as typeScale } from '@baraka/ui-tokens'
 import { getServices } from '../../platform/services'
 import { HeldOrdersModal } from '../../components/HeldOrdersModal'
 
@@ -50,7 +50,7 @@ export function CartPanel({ onPay, onHold, onDiscountPress, expanded = false }: 
         style={{ maxHeight: windowHeight * (expanded ? 0.62 : 0.38), flexShrink: 1 }}
         contentContainerStyle={styles.listInner}
         renderItem={({ item, index }) => (
-          <View style={[styles.row, { backgroundColor: theme.surfaceRaised }]}>
+          <View style={[styles.row, { backgroundColor: theme.surfaceRaised, borderColor: theme.border }]}>
             <View style={styles.rowMid}>
               <Text style={[typeScale.sm, { color: theme.text, fontWeight: '600' }]} numberOfLines={1}>
                 {item.name}
@@ -74,7 +74,8 @@ export function CartPanel({ onPay, onHold, onDiscountPress, expanded = false }: 
                     toast.info(t('pos.onlyInStock', { stock: item.maxStock, name: item.name }))
                   }
                 }}
-                variant="filled"
+                color={tileColors(theme, 'violet').fg}
+                style={[styles.qtyBtn, { backgroundColor: tileColors(theme, 'violet').bg }]}
               />
               <Text style={[typeScale.money, styles.qtyText, { color: theme.text }]} numberOfLines={1} adjustsFontSizeToFit>
                 {item.quantity}
@@ -88,7 +89,8 @@ export function CartPanel({ onPay, onHold, onDiscountPress, expanded = false }: 
                     toast.info(t('pos.onlyInStock', { stock: item.maxStock, name: item.name }))
                   }
                 }}
-                variant="filled"
+                color={tileColors(theme, 'violet').fg}
+                style={[styles.qtyBtn, { backgroundColor: tileColors(theme, 'violet').bg }]}
               />
             </View>
           </View>
@@ -142,12 +144,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: radius.md,
+    borderWidth: 1,
     padding: spacing.sm,
     paddingLeft: spacing.md,
     gap: spacing.sm,
   },
   rowMid: { flex: 1, gap: 1 },
-  qtyControls: { flexDirection: 'row', alignItems: 'center' },
+  qtyControls: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  qtyBtn: { width: 40, height: 40, minWidth: 40, minHeight: 40, borderRadius: radius.md },
   qtyText: { minWidth: touch.minTarget - 12, maxWidth: 64, textAlign: 'center' },
   footer: { borderTopWidth: 1, paddingTop: spacing.sm, marginTop: spacing.sm, gap: spacing.sm },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },

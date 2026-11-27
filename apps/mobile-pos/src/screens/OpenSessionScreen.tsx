@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { fmtUZS } from '@baraka/app-core'
-import { Button, NumPad, Screen, applyNumKey, useTheme, Text } from '@baraka/mobile-ui'
+import { Button, IconTile, NumPad, Screen, applyNumKey, useTheme, Text } from '@baraka/mobile-ui'
 import { useTranslation } from '@baraka/mobile-i18n'
 import { spacing, type as typeScale } from '@baraka/ui-tokens'
 import { getServices } from '../platform/services'
@@ -33,6 +33,7 @@ export function OpenSessionScreen() {
   return (
     <Screen scroll edges={['top', 'bottom', 'left', 'right']}>
       <View style={styles.center}>
+        <IconTile icon="wallet" tone="violet" size="lg" style={styles.icon} />
         <Text style={[typeScale.title, { color: theme.text, textAlign: 'center' }]}>{t('session.openRegister')}</Text>
         <Text style={[typeScale.sm, styles.subtitle, { color: theme.textMuted, textAlign: 'center' }]}>
           {t('session.enterOpeningBalance')}
@@ -58,6 +59,7 @@ export function OpenSessionScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  icon: { marginBottom: spacing.md },
   subtitle: { marginTop: spacing.xs, marginBottom: spacing.xl },
   amount: { marginBottom: spacing.xl },
   pad: { width: '100%', maxWidth: 360 },

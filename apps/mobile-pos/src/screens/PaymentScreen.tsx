@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { StyleSheet, View } from 'react-native'
+import { Pressable, StyleSheet, View } from 'react-native'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { fmtUZS, renderReceiptText, type ReceiptDoc } from '@baraka/app-core'
 import type { PaymentMethod } from '@baraka/shared'
@@ -9,6 +9,9 @@ import {
   Card,
   Chip,
   Dialog,
+  IconTile,
+  elevation,
+  type IconName,
   IconButton,
   NumPad,
   Row,
@@ -20,7 +23,7 @@ import {
   Text,
 } from '@baraka/mobile-ui'
 import { useTranslation } from '@baraka/mobile-i18n'
-import { radius, spacing, type as typeScale } from '@baraka/ui-tokens'
+import { opacity, radius, spacing, type as typeScale, type TileTone } from '@baraka/ui-tokens'
 import { getServices } from '../platform/services'
 import { useAuthStore } from '../platform/authStore'
 import { CustomerPickerModal } from '../components/CustomerPickerModal'
@@ -35,6 +38,12 @@ const METHOD_I18N: Record<(typeof METHODS)[number], string> = {
   Card: 'payment.methodCard',
   Click: 'payment.methodClick',
   Debt: 'payment.methodDebt',
+}
+const METHOD_LOOK: Record<(typeof METHODS)[number], { icon: IconName; tone: TileTone }> = {
+  Cash: { icon: 'banknote', tone: 'green' },
+  Card: { icon: 'creditCard', tone: 'blue' },
+  Click: { icon: 'wallet', tone: 'violet' },
+  Debt: { icon: 'receipt', tone: 'orange' },
 }
 
 // Likely banknote hand-overs for the amount due: the total rounded UP to the
@@ -198,16 +207,33 @@ export function PaymentScreen({ navigation }: Props) {
 
       <View style={styles.methods}>
         {METHODS.map((m) => (
-          <Chip
+          <Pressable
             key={m}
-            label={t(METHOD_I18N[m])}
-            selected={method === m}
-            style={styles.methodChip}
+            accessibilityRole="button"
+            accessibilityLabel={t(METHOD_I18N[m])}
+            accessibilityState={{ selected: method === m }}
             onPress={() => {
               setMethod(m)
               if (m === 'Debt' && !customer) setPickerOpen(true)
             }}
-          />
+            style={({ pressed }) => [
+              styles.methodTile,
+              { backgroundColor: theme.surfaceRaised, borderColor: method === m ? theme.primary : theme.border },
+              method === m && styles.methodTileOn,
+              elevation(theme),
+              pressed && { opacity: opacity.pressed },
+            ]}
+          >
+            <IconTile icon={METHOD_LOOK[m].icon} tone={METHOD_LOOK[m].tone} size="sm" />
+            <Text
+              style={[typeScale.xs, { color: method === m ? theme.primary : theme.text, fontWeight: '700' }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
+              {t(METHOD_I18N[m])}
+            </Text>
+          </Pressable>
         ))}
       </View>
 
@@ -264,7 +290,14 @@ export function PaymentScreen({ navigation }: Props) {
       </View>
 
       {payments.map((p, i) => (
-        <View key={i} style={[styles.paymentRow, { backgroundColor: theme.surfaceRaised }]}>
+        <View key={i} style={[styles.paymentRow, { backgroundColor: theme.surfaceRaised, borderColor: theme.border }, elevation(theme)]}>
+          {METHOD_LOOK[p.paymentMethod as keyof typeof METHOD_LOOK] ? (
+            <IconTile
+              icon={METHOD_LOOK[p.paymentMethod as keyof typeof METHOD_LOOK].icon}
+              tone={METHOD_LOOK[p.paymentMethod as keyof typeof METHOD_LOOK].tone}
+              size="sm"
+            />
+          ) : null}
           <Text style={[typeScale.md, styles.flex1, { color: theme.text, fontWeight: '600' }]} numberOfLines={1}>{t(METHOD_I18N[p.paymentMethod as keyof typeof METHOD_I18N] ?? p.paymentMethod)}</Text>
           <View style={styles.paymentRight}>
             <Text style={[typeScale.money, { color: theme.text }]}>{fmtUZS(p.amount)}</Text>
@@ -374,8 +407,18 @@ export function PaymentScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  methods: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.lg, marginBottom: spacing.md },
-  methodChip: { flex: 1, paddingHorizontal: spacing.xs },
+  methods: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg, marginBottom: spacing.md },
+  methodTile: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.xxs,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+  },
+  methodTileOn: { borderWidth: 2 },
   customerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginBottom: spacing.md },
   denomRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.md },
   entry: { textAlign: 'center', marginBottom: spacing.md },
@@ -385,8 +428,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
+    gap: spacing.sm,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     marginTop: spacing.sm,
   },

@@ -2,10 +2,9 @@ import { palette } from './palette'
 import type { Theme } from './theme.dark'
 
 /*
- * Office redesign themes: light (default) and its dark twin, both with the
- * violet brand. Same semantic keys as the legacy dark theme, so every
- * component keeps working — only the values change. The POS app keeps the
- * legacy orange dark theme until it is redesigned too.
+ * Redesign themes (Office and POS): light (default) and its dark twin, both
+ * with the violet brand. Same semantic keys as the legacy dark theme, so every
+ * component keeps working — only the values change.
  */
 
 const tiles = (bgFor: (hue: readonly [string, string]) => string) => ({

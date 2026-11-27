@@ -3,7 +3,7 @@ import { FlatList, Pressable, StyleSheet, View } from 'react-native'
 import { useFocusEffect } from '@react-navigation/native'
 import { fmtUZS, renderReceiptText, type ReceiptDoc } from '@baraka/app-core'
 import type { SaleHistoryItem } from '@baraka/data'
-import { Badge, Button, Dialog, EmptyState, PinConfirmModal, Screen, Sheet, toast, useTheme, Text } from '@baraka/mobile-ui'
+import { Badge, Button, Dialog, EmptyState, IconTile, PinConfirmModal, Screen, Sheet, elevation, toast, useTheme, Text } from '@baraka/mobile-ui'
 import { useTranslation } from '@baraka/mobile-i18n'
 import { radius, spacing, type as typeScale } from '@baraka/ui-tokens'
 import { getServices } from '../platform/services'
@@ -115,12 +115,20 @@ export function SalesHistoryScreen() {
               style={({ pressed }) => [
                 styles.card,
                 { backgroundColor: theme.surfaceRaised, borderColor: theme.border, opacity: pressed ? 0.8 : 1 },
+                elevation(theme),
               ]}
             >
               <View style={styles.topRow}>
-                <Text style={[typeScale.md, styles.flex1, { color: theme.text, fontWeight: '600' }]} numberOfLines={1}>
-                  {item.invoiceNumber}
-                </Text>
+                <IconTile icon={isReturn ? 'refund' : 'receipt'} tone={isReturn ? 'red' : 'violet'} size="sm" />
+                <View style={styles.flex1}>
+                  <Text style={[typeScale.md, { color: theme.text, fontWeight: '600' }]} numberOfLines={1}>
+                    {item.invoiceNumber}
+                  </Text>
+                  <Text style={[typeScale.sm, { color: theme.textMuted }]} numberOfLines={1}>
+                    {String(item.saleTime).slice(0, 16).replace('T', ' ')}
+                    {item.contactName ? ` · ${item.contactName}` : ''}
+                  </Text>
+                </View>
                 <Text
                   style={[typeScale.money, styles.amount, { color: isReturn ? theme.danger : theme.text }]}
                   numberOfLines={1}
@@ -129,10 +137,6 @@ export function SalesHistoryScreen() {
                   {fmtUZS(item.totalAmount)}
                 </Text>
               </View>
-              <Text style={[typeScale.sm, { color: theme.textMuted }]} numberOfLines={1}>
-                {String(item.saleTime).slice(0, 16).replace('T', ' ')}
-                {item.contactName ? ` · ${item.contactName}` : ''}
-              </Text>
               <View style={styles.bottomRow}>
                 <View style={styles.badges}>
                   {isReturn ? <Badge label={t('sales.refund')} tone="info" /> : null}
@@ -244,7 +248,7 @@ export function SalesHistoryScreen() {
 
 const styles = StyleSheet.create({
   list: { padding: spacing.md, gap: spacing.sm, flexGrow: 1 },
-  card: { borderWidth: 1, borderRadius: radius.md, padding: spacing.md, gap: spacing.xs },
+  card: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   amount: { flexShrink: 0, maxWidth: '55%' },
   bottomRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.sm, marginTop: spacing.xxs },

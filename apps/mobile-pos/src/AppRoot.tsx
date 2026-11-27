@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
-import { ActivityIndicator, StyleSheet, View } from 'react-native'
+import { useEffect, useMemo, useState } from 'react'
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
-import { NavigationContainer, DarkTheme } from '@react-navigation/native'
+import { NavigationContainer, DarkTheme, DefaultTheme } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { StatusBar } from 'expo-status-bar'
-import { IconButton, SyncStatusBadge, ThemeProvider, ToastProvider, Text } from '@baraka/mobile-ui'
+import { IconButton, SyncStatusBadge, ThemeProvider, ToastProvider, useTheme, type ThemeMode, Text } from '@baraka/mobile-ui'
 import { useSyncStatus } from '@baraka/mobile-shell'
 import { initI18n, loadPersistedLanguage, useTranslation } from '@baraka/mobile-i18n'
 import { openDatabase } from './platform/database'
@@ -23,10 +23,28 @@ import { CloseSessionScreen } from './screens/CloseSessionScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { SalesHistoryScreen } from './screens/SalesHistoryScreen'
 import { PrinterSettingsScreen } from './screens/PrinterSettingsScreen'
-import { colors } from './theme'
+import { lightTheme, nightTheme, radius, spacing, type Theme } from '@baraka/ui-tokens'
 import type { RootStackParamList } from './navigation'
 
 const Stack = createNativeStackNavigator<RootStackParamList>()
+
+/** Device-local (not synced) light/dark choice; light is the default look. */
+const THEME_SETTING = 'pos_theme_mode'
+
+function navThemeFor(theme: Theme) {
+  const base = theme.scheme === 'light' ? DefaultTheme : DarkTheme
+  return {
+    ...base,
+    colors: {
+      ...base.colors,
+      background: theme.bg,
+      card: theme.surface,
+      border: theme.border,
+      primary: theme.primary,
+      text: theme.text,
+    },
+  }
+}
 
 function HeaderSyncBadge() {
   const status = useSyncStatus()
@@ -37,16 +55,26 @@ function HeaderSyncBadge() {
   )
 }
 
-const navTheme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    background: colors.bg,
-    card: colors.surface,
-    border: colors.border,
-    primary: colors.primary,
-    text: colors.text,
-  },
+/** Cashier initials in a brand circle — opens Settings, like Office. */
+function HeaderAvatar({ onPress }: { onPress: () => void }) {
+  const theme = useTheme()
+  const user = useAuthStore((s) => s.user)
+  const initials = (user?.name ?? '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w: string) => w[0]?.toUpperCase())
+    .join('') || '•'
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={user?.name ?? 'Profile'}
+      onPress={onPress}
+      style={[styles.avatar, { backgroundColor: theme.primary }]}
+    >
+      <Text style={[styles.avatarText, { color: theme.onPrimary }]} maxFontSizeMultiplier={1}>{initials}</Text>
+    </Pressable>
+  )
 }
 
 export default function AppRoot() {
@@ -54,11 +82,21 @@ export default function AppRoot() {
   const [ready, setReady] = useState(false)
   const [bootError, setBootError] = useState('')
   const { isAuthenticated, session, setSession } = useAuthStore()
+  const [mode, setMode] = useState<ThemeMode>('light')
+  const theme = mode === 'dark' ? nightTheme : lightTheme
+  const navTheme = useMemo(() => navThemeFor(theme), [theme])
+
+  function changeMode(next: ThemeMode) {
+    setMode(next)
+    try { getServices().repos.settings.set(THEME_SETTING, next) } catch { /* cosmetic */ }
+  }
 
   useEffect(() => {
     try {
       openDatabase() // runs shared migrations on first open
-      loadPersistedLanguage(getServices().repos.settings)
+      const { repos } = getServices()
+      loadPersistedLanguage(repos.settings)
+      if (repos.settings.get(THEME_SETTING) === 'dark') setMode('dark')
       setReady(true)
     } catch (err) {
       console.error('Database init failed', err)
@@ -77,20 +115,20 @@ export default function AppRoot() {
   let body
   if (bootError) {
     body = (
-      <View style={styles.center}>
-        <Text style={{ color: colors.danger, textAlign: 'center' }}>{bootError}</Text>
+      <View style={[styles.center, { backgroundColor: theme.bg }]}>
+        <Text style={{ color: theme.danger, textAlign: 'center' }}>{bootError}</Text>
       </View>
     )
   } else if (!ready) {
     body = (
-      <View style={styles.center}>
-        <ActivityIndicator color={colors.primary} size="large" />
+      <View style={[styles.center, { backgroundColor: theme.bg }]}>
+        <ActivityIndicator color={theme.primary} size="large" />
       </View>
     )
   } else {
     body = (
       <NavigationContainer theme={navTheme}>
-        <StatusBar style="light" />
+        <StatusBar style={theme.scheme === 'light' ? 'dark' : 'light'} />
         {!isAuthenticated ? (
           <LoginScreen />
         ) : !session ? (
@@ -98,9 +136,10 @@ export default function AppRoot() {
         ) : (
           <Stack.Navigator
             screenOptions={{
-              headerStyle: { backgroundColor: colors.surface },
-              headerTintColor: colors.text,
-              headerTitleStyle: { fontWeight: '700' },
+              headerStyle: { backgroundColor: theme.surface },
+              headerShadowVisible: false,
+              headerTintColor: theme.text,
+              headerTitleStyle: { fontWeight: '800', fontSize: 20 },
             }}
           >
             <Stack.Screen
@@ -114,21 +153,16 @@ export default function AppRoot() {
                     <IconButton
                       icon="history"
                       accessibilityLabel={t('nav.sales')}
-                      color={colors.primary}
+                      color={theme.primary}
                       onPress={() => navigation.navigate('SalesHistory')}
                     />
                     <IconButton
                       icon="lock"
                       accessibilityLabel={t('nav.closeRegister')}
-                      color={colors.primary}
+                      color={theme.primary}
                       onPress={() => navigation.navigate('CloseSession')}
                     />
-                    <IconButton
-                      icon="settings"
-                      accessibilityLabel={t('nav.settings')}
-                      color={colors.primary}
-                      onPress={() => navigation.navigate('Settings')}
-                    />
+                    <HeaderAvatar onPress={() => navigation.navigate('Settings')} />
                   </View>
                 ),
               })}
@@ -146,7 +180,7 @@ export default function AppRoot() {
 
   return (
     <SafeAreaProvider>
-      <ThemeProvider>
+      <ThemeProvider theme={theme} mode={mode} onModeChange={changeMode}>
         <ToastProvider>{body}</ToastProvider>
       </ThemeProvider>
     </SafeAreaProvider>
@@ -154,7 +188,9 @@ export default function AppRoot() {
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  headerActions: { flexDirection: 'row', gap: 0, alignItems: 'center' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  headerActions: { flexDirection: 'row', gap: 0, alignItems: 'center', marginRight: 4 },
   syncWrap: { marginRight: 6 },
+  avatar: { width: 36, height: 36, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', marginLeft: spacing.xs },
+  avatarText: { fontSize: 13, fontWeight: '800' },
 })

@@ -8,7 +8,7 @@ import { useSyncSocket } from '@baraka/mobile-shell'
 import type { CategoryItem, ProductListItem } from '@baraka/data'
 import { BarcodeScannerModal, Dialog, Icon, IconButton, Input, Screen, Sheet, toast, useTheme, Text } from '@baraka/mobile-ui'
 import { useTranslation } from '@baraka/mobile-i18n'
-import { breakpoints, opacity, radius, spacing, type as typeScale } from '@baraka/ui-tokens'
+import { breakpoints, opacity, radius, spacing, tileColors, type as typeScale } from '@baraka/ui-tokens'
 import { getServices } from '../platform/services'
 import { ProductGrid } from './register/ProductGrid'
 import { CartPanel } from './register/CartPanel'
@@ -232,16 +232,16 @@ export function RegisterScreen({ navigation }: Props) {
         <IconButton
           icon="scan"
           size={24}
-          color={theme.primary}
-          variant="outline"
+          color={tileColors(theme, 'violet').fg}
+          style={[styles.toolBtn, { backgroundColor: tileColors(theme, 'violet').bg }]}
           accessibilityLabel={t('common.scan')}
           onPress={() => setScannerOpen(true)}
         />
         <IconButton
           icon="banknote"
           size={24}
-          color={theme.warning}
-          variant="outline"
+          color={tileColors(theme, 'orange').fg}
+          style={[styles.toolBtn, { backgroundColor: tileColors(theme, 'orange').bg }]}
           accessibilityLabel={t('pos.debtors')}
           onPress={() => setDebtorsOpen(true)}
         />
@@ -358,12 +358,14 @@ export function RegisterScreen({ navigation }: Props) {
         onPress={() => setCartOpen(true)}
         style={({ pressed }) => [
           styles.cartBar,
-          { backgroundColor: theme.primary, bottom: Math.max(insets.bottom, spacing.md) },
+          { backgroundColor: theme.primary, shadowColor: theme.primary, bottom: Math.max(insets.bottom, spacing.md) },
           pressed && { opacity: opacity.pressed },
         ]}
       >
         <View style={styles.cartBarLeft}>
-          <Icon name="cart" size={20} color={theme.onPrimary} />
+          <View style={styles.cartIcon}>
+            <Icon name="cart" size={20} color={theme.onPrimary} />
+          </View>
           <Text style={[typeScale.md, styles.shrink, { color: theme.onPrimary, fontWeight: '700' }]} numberOfLines={1}>
             {t('pos.itemsCount', { count: itemCount })}
           </Text>
@@ -400,20 +402,25 @@ const styles = StyleSheet.create({
   gridPane: { flex: 1, padding: spacing.md },
   searchRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm, alignItems: 'center' },
   searchWrap: { flex: 1 },
+  toolBtn: { borderRadius: radius.md, width: 48, height: 48 },
+  cartIcon: { width: 36, height: 36, borderRadius: radius.md, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
   cartPane: { width: 360, borderLeftWidth: 1, padding: spacing.lg },
   cartBar: {
     position: 'absolute',
     left: spacing.md,
     right: spacing.md,
     borderRadius: radius.lg,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: spacing.md,
-    minHeight: 56,
+    minHeight: 60,
     elevation: 6,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
   },
   cartBarLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexShrink: 1 },
   cartBarTotal: { flexShrink: 0, maxWidth: '60%' },
